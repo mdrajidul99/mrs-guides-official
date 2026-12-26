@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ট্রান্সফরমার ভোল্টেজ পরিবর্তন ও ওয়্যার ইঞ্জিনিয়ারিং টুলকিট</title>
+  <style>
+    /* থিম কালার ভেরিয়েবল */
+    :root {
+      --bg-body: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-input: #f8fafc;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent-cyan: #0284c7;
+      --accent-green: #16a34a;
+      --accent-orange: #ea580c;
+      --accent-purple: #9333ea;
+      --card-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+      --header-bg: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      --header-text: #ffffff;
+      --btn-active-bg: #0284c7;
+      --btn-active-text: #ffffff;
+    }
+
+    [data-theme="dark"] {
+      --bg-body: #070b14;
+      --bg-card: #0f172a;
+      --bg-input: #1e293b;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-green: #4ade80;
+      --accent-orange: #fb923c;
+      --accent-purple: #c084fc;
+      --card-shadow: 0 6px 25px rgba(0, 0, 0, 0.45);
+      --header-bg: linear-gradient(135deg, #0f172a 0%, #031024 100%);
+      --header-text: #f8fafc;
+      --btn-active-bg: #38bdf8;
+      --btn-active-text: #070b14;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg-body: #070b14;
+        --bg-card: #0f172a;
+        --bg-input: #1e293b;
+        --border-color: #334155;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --accent-cyan: #38bdf8;
+        --accent-green: #4ade80;
+        --accent-orange: #fb923c;
+        --accent-purple: #c084fc;
+        --card-shadow: 0 6px 25px rgba(0, 0, 0, 0.45);
+        --header-bg: linear-gradient(135deg, #0f172a 0%, #031024 100%);
+        --header-text: #f8fafc;
+        --btn-active-bg: #38bdf8;
+        --btn-active-text: #070b14;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      padding: 12px;
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    /* হেডার ডিজাইন */
+    header {
+      padding: 22px 16px;
+      margin-bottom: 20px;
+      border-radius: 18px;
+      background: var(--header-bg);
+      color: var(--header-text);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+      text-align: center;
+    }
+
+    /* ৩টি থিম বাটন পাশাপাশি */
+    .theme-button-group {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 30px;
+      padding: 4px;
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+
+    .t-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    .t-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    header h1 {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 13.5px;
+      opacity: 0.92;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    /* ৩টি প্রধান ন্যাভিগেশন ট্যাব */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 22px;
+      background: var(--bg-card);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+    }
+
+    .tab-btn {
+      padding: 12px 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tab-btn .tab-icon {
+      font-size: 17px;
+    }
+
+    .tab-btn.active {
+      background: var(--btn-active-bg);
+      color: var(--btn-active-text);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* কার্ড ডিজাইন */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .card-title {
+      font-size: 17.5px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px dashed var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    /* অ্যাকসেন্ট কালার */
+    .title-cyan { color: var(--accent-cyan); }
+    .title-green { color: var(--accent-green); }
+    .title-orange { color: var(--accent-orange); }
+    .title-purple { color: var(--accent-purple); }
+
+    /* গাইড সেকশন বিস্তারিত স্টাইল */
+    .guide-step {
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .guide-step:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .step-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+
+    .badge-cyan { background: rgba(56, 189, 248, 0.15); color: var(--accent-cyan); border: 1px solid var(--accent-cyan); }
+    .badge-green { background: rgba(74, 222, 128, 0.15); color: var(--accent-green); border: 1px solid var(--accent-green); }
+    .badge-orange { background: rgba(251, 146, 60, 0.15); color: var(--accent-orange); border: 1px solid var(--accent-orange); }
+    .badge-purple { background: rgba(192, 132, 252, 0.15); color: var(--accent-purple); border: 1px solid var(--accent-purple); }
+
+    .guide-step h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .guide-step p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .guide-step ul {
+      margin-left: 20px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .guide-step li {
+      margin-bottom: 6px;
+    }
+
+    .info-box {
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 4px solid var(--accent-cyan);
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 13.5px;
+      color: var(--text-main);
+      margin: 12px 0;
+    }
+
+    .warning-box {
+      background: rgba(251, 146, 60, 0.12);
+      border-left: 4px solid var(--accent-orange);
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 13.5px;
+      color: var(--text-main);
+      margin: 12px 0;
+    }
+
+    /* ফর্ম কন্ট্রোল */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .input-box, select.input-box {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--text-main);
+      font-size: 14.5px;
+      outline: none;
+    }
+
+    .input-box:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.2);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+      color: #ffffff;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-cyan { background: linear-gradient(90deg, #0284c7, #0369a1); }
+    .btn-green { background: linear-gradient(90deg, #16a34a, #15803d); }
+    .btn-orange { background: linear-gradient(90deg, #ea580c, #c2410c); }
+
+    /* রেজাল্ট বক্স */
+    .result-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      display: none;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 13.5px;
+    }
+
+    .result-item:last-child {
+      border-bottom: none;
+    }
+
+    .result-val {
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .badge-highlight {
+      color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.15);
+      padding: 3px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--accent-cyan);
+    }
+
+    /* ফুটার */
+    footer {
+      text-align: center;
+      padding: 24px 12px 35px 12px;
+      margin-top: 25px;
+      border-top: 1px solid var(--border-color);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <!-- হেডার ও ৩টি থিম বাটন -->
+    <header>
+      <div class="theme-button-group">
+        <button id="btnLight" class="t-btn" onclick="setTheme('light')">☀️ লাইট</button>
+        <button id="btnDark" class="t-btn" onclick="setTheme('dark')">🌙 ডার্ক</button>
+        <button id="btnSystem" class="t-btn active" onclick="setTheme('system')">💻 সিস্টেম</button>
+      </div>
+
+      <h1>ট্রান্সফরমার ভোল্টেজ পরিবর্তন ও ওয়্যার টুলকিট</h1>
+      <p>যেকোনো সাধারণ বা সেন্টার-ট্যাপড ট্রান্সফরমারের ভোল্টেজ বৃদ্ধি বা হ্রাসের সম্পূর্ণ প্র্যাক্টিক্যাল ইঞ্জিনিয়ারিং গাইড</p>
+    </header>
+
+    <!-- ৩টি প্রধান ন্যাভিগেশন ট্যাব -->
+    <div class="nav-tabs">
+      <button id="tabBtn1" class="tab-btn active" onclick="switchTab('tab-guide', 'tabBtn1')">
+        <span class="tab-icon">📖</span>
+        <span>সম্পূর্ণ নির্দেশিকা</span>
+      </button>
+      <button id="tabBtn2" class="tab-btn" onclick="switchTab('tab-calc', 'tabBtn2')">
+        <span class="tab-icon">⚙️</span>
+        <span>ক্যালকুলেটর</span>
+      </button>
+      <button id="tabBtn3" class="tab-btn" onclick="switchTab('tab-checklist', 'tabBtn3')">
+        <span class="tab-icon">🛡️</span>
+        <span>নিরাপত্তা টেস্ট</span>
+      </button>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- ট্যাব ১: সম্পূর্ণ প্র্যাক্টিক্যাল নির্দেশিকা (ডিফল্ট) -->
+    <!-- ============================================== -->
+    <div id="tab-guide" class="tab-content active">
+      <div class="card">
+        <div class="card-title title-cyan">
+          <span>📘</span>
+          <span>ট্রান্সফরমার ভোল্টেজ পরিবর্তন ও ওয়্যারিংয়ের পূর্ণাঙ্গ নির্দেশিকা</span>
+        </div>
+
+        <!-- ভূমিকা -->
+        <div class="guide-step">
+          <p style="font-size: 14px; color: var(--text-main); font-weight: 600;">
+            আপনি কোনো সার্কিট প্রজেক্টের জন্য ভোল্টেজ কাস্টমাইজ করছেন এমন একজন শিক্ষার্থী হোন বা পেশাদার টেকনিশিয়ান—এখানে আসল প্রফেশনাল উপকরণ এবং হাতের কাছে পাওয়া যায় এমন সহজ বিকল্প দিয়ে কীভাবে কাজটি নিখুঁতভাবে করবেন, তা বিস্তারিতভাবে তুলে ধরা হলো।
+          </p>
+        </div>
+
+        <!-- ধাপ ১ -->
+        <div class="guide-step">
+          <span class="step-badge badge-cyan">ধাপ ১: মূল তত্ত্ব</span>
+          <h3>ট্রান্সফরমারের ভোল্টেজ কীভাবে কাজ করে?</h3>
+          <p>একটি স্ট্যান্ডার্ড কোর-টাইপ ট্রান্সফরমারে দুটি প্রধান কয়েল থাকে—</p>
+          <ul>
+            <li><strong>প্রাইমারি কয়েল:</strong> যা সরাসরি মেইন ২২০ ভোল্ট এসি (AC) লাইনের সাথে যুক্ত হয়ে ববিনের ভেতরের লোহার পাতিতে শক্তিশালী চুম্বক শক্তি (Magnetic Flux) তৈরি করে।</li>
+            <li><strong>সেকেন্ডারি কয়েল:</strong> যা প্রাইমারির সাথে কোনো শারীরিক সংযোগ ছাড়া কেবল ওই পরিবর্তনশীল চুম্বক শক্তির ভেতরে থেকে আমাদের প্রয়োজনীয় লো-ভোল্টেজ (যেমন ১২ ভোল্ট) উৎপন্ন করে।</li>
+          </ul>
+          <div class="info-box">
+            <strong>মূল সূত্র:</strong> সেকেন্ডারির তারে যত বেশি প্যাঁচ (turns) থাকবে, আউটপুটে তত বেশি ভোল্টেজ তৈরি হবে। প্যাঁচ বাড়িয়ে ভোল্টেজ বাড়ানো যায়, আবার প্যাঁচ খুলে ফেলে দিয়ে খুব সহজে ভোল্টেজ কমানো যায়।
+          </div>
+        </div>
+
+        <!-- ধাপ ২: তামার তার পরিমাপ -->
+        <div class="guide-step">
+          <span class="step-badge badge-green">ধাপ ২: তারের গেজ পরিমাপ</span>
+          <h3>তামার তারের সঠিক সাইজ (SWG গেজ) নির্ণয়ের সহজ উপায়</h3>
+          <p>ট্রান্সফরমারের তারের সাইজ জানা খুবই জরুরি, কারণ তারের পুরুত্ব ঠিক করে ট্রান্সফরমারটি কত অ্যাম্পিয়ার কারেন্ট সরবরাহ করতে পারবে। এর দুটি পদ্ধতি রয়েছে:</p>
+          
+          <p><strong>পদ্ধতি ক: সাধারণ ফিতা বা স্কেল দিয়ে (কোনো বিশেষ যন্ত্র ছাড়া):</strong></p>
+          <ul>
+            <li>একটি গোল পেনসিল বা কলম নিন।</li>
+            <li>তামার তারটি দিয়ে কলমের গায়ে পাশাপাশি শক্ত করে <strong>১০টি প্যাঁচ</strong> দিন (খেয়াল রাখবেন যেন একটি প্যাঁচের সাথে আরেকটি প্যাঁচ লেগে থাকে, মাঝে কোনো ফাঁক না থাকে)।</li>
+            <li>এবার সাধারণ ফিতা বা স্কেল দিয়ে ওই ১০টি প্যাঁচের মোট চওড়া/দৈর্ঘ্য কত ইঞ্চি হলো তা মেপে নিন।</li>
+            <li>মোট দৈর্ঘ্যকে <strong>১০ দিয়ে ভাগ</strong> করলেই ১টি তারের সঠিক ব্যাস (Diameter) পেয়ে যাবেন।</li>
+          </ul>
+          <div class="info-box">
+            <strong>দ্রুত রেফারেন্স (ইনসুলেশনসহ ১০ প্যাঁচের মাপ):</strong><br>
+            • ১০ প্যাঁচে ঠিক ০.৫০ ইঞ্চি (হাফ ইঞ্চি) = <strong>18 SWG</strong> (কারেন্ট ক্ষমতা প্রায় ৩.০–৩.৫ অ্যাম্পিয়ার)<br>
+            • ১০ প্যাঁচে প্রায় ০.৪৫ ইঞ্চি = <strong>19 SWG</strong> (কারেন্ট ক্ষমতা প্রায় ২.০–২.৫ অ্যাম্পিয়ার)<br>
+            • ১০ প্যাঁচে প্রায় ০.৪০ ইঞ্চি = <strong>20 SWG</strong> (কারেন্ট ক্ষমতা প্রায় ১.৫–২.০ অ্যাম্পিয়ার)<br>
+            • ১০ প্যাঁচে প্রায় ০.৬৪ ইঞ্চি = <strong>16 SWG</strong> (কারেন্ট ক্ষমতা প্রায় ৪.৫–৫.০ অ্যাম্পিয়ার)
+          </div>
+
+          <p><strong>পদ্ধতি খ: মাইক্রোমিটার বা ভার্নিয়ার ক্যালিপার থাকলে:</strong></p>
+          <ul>
+            <li>সরাসরি তারের গায়ে স্ক্রু গেজ বা ডিজিটাল ভার্নিয়ার ধরে ইনসুলেশনসহ তারের ব্যাস মিলিমিটার বা ইঞ্চিতে দেখে নিন এবং আমাদের ক্যালকুলেটরে লিখলেই সঠিক SWG নম্বর পেয়ে যাবেন।</li>
+          </ul>
+        </div>
+
+        <!-- ধাপ ৩ -->
+        <div class="guide-step">
+          <span class="step-badge badge-orange">ধাপ ৩: গাণিতিক সূত্র</span>
+          <h3>ভোল্টেজ বাড়ানো বা কমানোর হিসাব (TPV সূত্র)</h3>
+          <p>যেকোনো ট্রান্সফরমারের জন্য একটি নির্দিষ্ট সংখ্যা থাকে যাকে বলে <strong>TPV (Turns Per Volt)</strong> অর্থাৎ প্রতি ১ ভোল্টের জন্য কয়টি প্যাঁচ লাগে:</p>
+          <div class="info-box">
+            <strong>TPV = পুরোনো মোট প্যাঁচ সংখ্যা ÷ পুরোনো আউটপুট ভোল্টেজ</strong><br>
+            <em>উদাহরণ:</em> ১২ ভোল্টের সেকেন্ডারি কয়েলে যদি মোট ৮০টি প্যাঁচ থাকে, তবে TPV = ৮০ ÷ ১২ = <strong>৬.৬৬৭ টার্ন প্রতি ভোল্ট</strong>।
+          </div>
+          <p>এখন আপনার প্রয়োজন অনুযায়ী হিসাব করুন:</p>
+          <ul>
+            <li><strong>ভোল্টেজ বাড়াতে চাইলে (যেমন ১৩.৫V):</strong> প্রয়োজনীয় মোট প্যাঁচ = ১৩.৫ × ৬.৬৬৭ = <strong>৯০টি প্যাঁচ</strong>। অর্থাৎ আগের ৮০টির সাথে নতুন তার দিয়ে আরও ১০টি প্যাঁচ যোগ করলেই হবে।</li>
+            <li><strong>ভোল্টেজ কমাতে চাইলে (যেমন ৯V):</strong> প্রয়োজনীয় মোট প্যাঁচ = ৯ × ৬.৬৬৭ = <strong>৬০টি প্যাঁচ</strong>। অর্থাৎ কয়েল থেকে ২০টি প্যাঁচ খুলে কেটে বাদ দিলেই ভোল্টেজ কমে ৯V হয়ে যাবে।</li>
+          </ul>
+        </div>
+
+        <!-- ধাপ ৪ -->
+        <div class="guide-step">
+          <span class="step-badge badge-purple">ধাপ ৪: প্রকারভেদ</span>
+          <h3>সিঙ্গেল (0-12V) বনাম সেন্টার-ট্যাপড (12-0-12V) ট্রান্সফরমার</h3>
+          <ul>
+            <li><strong>সিঙ্গেল ট্রান্সফরমার (২টি তার বের হওয়া):</strong> যেমন ০-১২V। এতে একটিমাত্র সেকেন্ডারি কয়েল থাকে। এর যেকোনো এক প্রান্ত থেকে প্যাঁচ বাড়ালে বা কমালেই সরাসরি ভোল্টেজ পরিবর্তিত হয়ে যায়।</li>
+            <li><strong>সেন্টার-ট্যাপড ট্রান্সফরমার (৩টি তার বের হওয়া):</strong> যেমন ১২-০-১২V। এতে মাঝের তারটি কমন (০V) এবং দুই পাশে দুটি সমমানের কয়েল থাকে। ভোল্টেজ বাড়াতে চাইলে (যেমন ১৩.৫-০-১৩.৫) উভয় কয়েলেই সমান সংখ্যক প্যাঁচ বাড়াতে হবে। শুধু একপাশে বাড়ালে ভোল্টেজের ভারসাম্য নষ্ট হয়ে যাবে।</li>
+          </ul>
+        </div>
+
+        <!-- ধাপ ৫ -->
+        <div class="guide-step">
+          <span class="step-badge badge-cyan">ধাপ ৫: কয়েল খোলা ও টার্ন হিসাব</span>
+          <h3>কয়েল খোলার ধাপ ও প্যাঁচ গুনে রাখার টেকনিক</h3>
+          <p>সেকেন্ডারি কয়েল খোলার সময় প্রতিটি প্যাঁচ এক এক করে গুনে লিখে রাখা সবচেয়ে নিরাপদ।</p>
+          <p><strong>যদি প্যাঁচ সংখ্যা গুনতে ভুলে যান, তবে কী করবেন?</strong><br>
+          হতাশ হওয়ার কিছু নেই! পুরো সেকেন্ডারি তারটির মোট দৈর্ঘ্য ফিতা দিয়ে মেপে নিন (যেমন ৫২০ ইঞ্চি)। এরপর তারটি দিয়ে ববিনের চারপাশে ঘুরিয়ে ঠিক ১টি প্যাঁচের মাপ নিন (যেমন ৬.৫ ইঞ্চি)। মোট দৈর্ঘ্যকে ১ প্যাঁচের মাপ দিয়ে ভাগ করলেই মোট প্যাঁচ সংখ্যা বেরিয়ে আসবে (৫২০ ÷ ৬.৫ = ৮০টি প্যাঁচ)!</p>
+        </div>
+
+        <!-- ধাপ ৬: ইনসুলেশন পেপার -->
+        <div class="guide-step">
+          <span class="step-badge badge-green">ধাপ ৬: ইনসুলেশন পেপারের ব্যবহার</span>
+          <h3>আসল কয়েল পেপার বনাম সহজ বিকল্প উপকরণ</h3>
+          <ul>
+            <li><strong>আসল পেশাদার উপকরণ (সবচেয়ে উত্তম):</strong> 
+              যদি সম্ভব হয় তবে কয়েল বাঁধার দোকান থেকে **প্রেসপান পেপার (Presspan Paper)**, **নোমেক্স/মাইলার পেপার (Nomex/Mylar)** অথবা **ইলেকট্রিক্যাল ক্রাফট পেপার (Kraft Paper)** সংগ্রহ করে ব্যবহার করুন। এগুলো উচ্চ তাপমাত্রা ও ভোল্টেজ সহ্য করতে পারে।
+            </li>
+            <li><strong>সহজ ঘরোয়া বিকল্প (যদি আসল পেপার না থাকে):</strong> 
+              প্রাইমারি কয়েলের ওপরে (২২০V সুরক্ষার জন্য) বইয়ের শক্ত কভারের কাগজ দিয়ে ২ থেকে ৩ পরত টানটান করে পেঁচিয়ে টেপ দিয়ে আটকে দিন। আর সেকেন্ডারির প্রতিটি লেয়ারের মাঝে সাধারণ বইয়ের বা খাতার মসৃণ পাতার পাতলা কাগজ দিন।
+            </li>
+          </ul>
+          <div class="warning-box">
+            <strong>জরুরি সতর্কতা:</strong> সেকেন্ডারির লেয়ারে ভুলেও অতিরিক্ত মোটা কার্টুন ব্যবহার করবেন না। কাগজ বেশি মোটা হলে কয়েল ফুলে যাবে এবং লোহার পাতি (কোর) ববিনের ভেতর ঢুকবে না।
+          </div>
+        </div>
+
+        <!-- ধাপ ৭: তার মেরামত -->
+        <div class="guide-step">
+          <span class="step-badge badge-orange">ধাপ ৭: ইনসুলেশন মেরামত</span>
+          <h3>তারের ইনসুলেশন বার্নিশ উঠে গেলে করণীয়</h3>
+          <p>পুরোনো তার ব্যবহারের সময় যদি কিছু জায়গায় ঘষা লেগে ভেতরের তামা বের হয়ে থাকে, তবে টার্ন-শর্ট এড়াতে নিচের নিয়ম মেনে চলুন:</p>
+          <ul>
+            <li><strong>আসল উপাদান:</strong> মোটর বা ফ্যান বাঁধার **ইলেকট্রিক্যাল ইনসুলেটিং বার্নিশ (Insulating Varnish)** তুলি দিয়ে ক্ষতিগ্রস্ত জায়গায় লাগিয়ে শুকিয়ে নেওয়া সবচেয়ে সেরা।</li>
+            <li><strong>সহজ বিকল্প:</strong> যদি বার্নিশ হাতের কাছে না থাকে, তবে একটি সূক্ষ্ম অ্যাপ্লিকেটর বা ড্রপার দিয়ে যেখানে তামা বের হয়ে আছে সেখানে **১ ফোঁটা সুপার গ্লু** দিয়ে সমান প্রলেপ দিন। সুপার গ্লু শুকিয়ে গিয়ে শক্ত প্লাস্টিক ইনসুলেশন হয়ে যায়। অথবা খাতার সাধারণ কাগজের খুব ছোট পাতলা ফালি সেই খোলা তামার পাশে স্থাপন করুন।</li>
+          </ul>
+        </div>
+
+        <!-- ধাপ ৮: কোর ফিটিং -->
+        <div class="guide-step">
+          <span class="step-badge badge-purple">ধাপ ৮: কোর ফিটিং</span>
+          <h3>লোহার 'E' এবং 'I' পাতি ঢোকানোর সঠিক নিয়ম</h3>
+          <ul>
+            <li><strong>'E' পাতি:</strong> একটি বাম দিক থেকে ঢুকবে, আরেকটি ডান দিক থেকে ঢুকবে (অল্টারনেট বা উল্টো-পাল্টা পদ্ধতি)। এভাবে সব 'E' পাতি ববিনের ভেতর সম্পূর্ণ ভরে ফেলুন।</li>
+            <li><strong>'I' পাতি:</strong> সব 'E' পাতি ভরা হলে দুই পাশের ফাঁকা খাঁজগুলোতে সোজা 'I' পাতিগুলো ঢোকাতে হবে। ওপর থেকে সরাসরি খাড়াভাবে অতিরিক্ত চাপ দেবেন না—কারণ চাপ দিলে পাতলা পাতি বেঁকে যায়। পাতির এক কোণা আগে খাঁজে ঢুকিয়ে কোণাকুণি পিছলে (slide করে) সোজা ভেতরে নামিয়ে দিন।</li>
+          </ul>
+          <div class="info-box">
+            <strong>মনে রাখুন:</strong> লোহার পাতি যত শক্ত ও টাইট হয়ে বসবে, ট্রান্সফরমারে কারেন্ট দিলে ট্রান্সফরমার তত বেশি সাইলেন্ট ও সম্পূর্ণ শব্দহীন থাকবে।
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- ট্যাব ২: স্বয়ংক্রিয় ক্যালকুলেটর ও টুলবক্স -->
+    <!-- ============================================== -->
+    <div id="tab-calc" class="tab-content">
+
+      <!-- ক্যালকুলেটর ১: তারের সাইজ নির্ণয় -->
+      <div class="card">
+        <div class="card-title title-cyan">
+          <span>📐</span>
+          <span>১. তামার তারের গেজ (SWG) নির্ণয় করুন</span>
+        </div>
+
+        <div class="form-group">
+          <label>পরিমাপের পদ্ধতি নির্বাচন করুন:</label>
+          <select id="gaugeMethod" class="input-box" onchange="toggleGaugeInputs()">
+            <option value="pencil">পদ্ধতি ক: সাধারণ ফিতা ও কলম দিয়ে (কোনো যন্ত্র ছাড়া)</option>
+            <option value="tool">পদ্ধতি খ: মাইক্রোমিটার বা ভার্নিয়ার ক্যালিপার দিয়ে</option>
+          </select>
+        </div>
+
+        <!-- পদ্ধতি ক -->
+        <div id="methodPencilGroup">
+          <div class="form-group">
+            <label>কলমে পাশাপাশি দেওয়া মোট প্যাঁচ সংখ্যা:</label>
+            <span class="hint">যেমন: ৫, ১০, ১৫ বা ২০টি (প্যাঁচের মাঝে যেন ফাঁকা না থাকে)</span>
+            <input type="number" id="turnsGiven" class="input-box" value="10" placeholder="প্যাঁচ সংখ্যা লিখুন">
+          </div>
+
+          <div class="form-group">
+            <label>ফিতা দিয়ে পাওয়া মোট মাপ (ইঞ্চিতে):</label>
+            <span class="hint">যেমন: ১০ প্যাঁচে হাফ ইঞ্চি হলে লিখুন 0.5 বা 0.45</span>
+            <input type="number" step="0.001" id="measuredWidth" class="input-box" placeholder="যেমন: 0.5">
+          </div>
+        </div>
+
+        <!-- পদ্ধতি খ -->
+        <div id="methodToolGroup" style="display: none;">
+          <div class="form-group">
+            <label>১টি তারের সরাসরি মাপা ব্যাস (Diameter):</label>
+            <span class="hint">ইনসুলেশনসহ তারের সরাসরি পরিমাপ</span>
+            <div style="display: flex; gap: 8px;">
+              <input type="number" step="0.001" id="directDia" class="input-box" placeholder="যেমন: 1.25">
+              <select id="diaUnit" class="input-box" style="max-width: 130px;">
+                <option value="mm">মিলিমিটার</option>
+                <option value="inch">ইঞ্চি</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-cyan" onclick="calculateGauge()">তারের গেজ ও অ্যাম্পিয়ার দেখুন</button>
+
+        <div id="resGauge" class="result-box">
+          <div class="result-item">
+            <span style="color: var(--text-muted);">নির্ধারিত তারের গেজ:</span>
+            <span class="result-val badge-highlight" id="outSwg">-</span>
+          </div>
+          <div class="result-item">
+            <span style="color: var(--text-muted);">১টি তারের ব্যাস:</span>
+            <span class="result-val" id="outDia">-</span>
+          </div>
+          <div class="result-item">
+            <span style="color: var(--text-muted);">নিরাপদ কারেন্ট ক্ষমতা:</span>
+            <span class="result-val" id="outAmp" style="color: var(--accent-green);">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ক্যালকুলেটর ২: ভোল্টেজ ও প্যাঁচ -->
+      <div class="card">
+        <div class="card-title title-green">
+          <span>⚡</span>
+          <span>২. ভোল্টেজ বৃদ্ধি বা হ্রাস ও প্রয়োজনীয় প্যাঁচ (Turns)</span>
+        </div>
+
+        <div class="form-group">
+          <label>ট্রান্সফরমারের ধরন নির্বাচন করুন:</label>
+          <select id="transType" class="input-box">
+            <option value="single">সাধারণ ট্রান্সফরমার (সিঙ্গেল: 0 - 12V / 0 - 24V ইত্যাদি)</option>
+            <option value="center">সেন্টার-ট্যাপড ট্রান্সফরমার (12 - 0 - 12V / 24 - 0 - 24V ইত্যাদি)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>বর্তমান জানা আউটপুট ভোল্টেজ (V):</label>
+          <span class="hint">যেমন: 12 (সেন্টার ট্যাপড হলে এক পাশেরটি লিখুন, যেমন 12-0-12 হলে 12)</span>
+          <input type="number" step="0.1" id="voltOld" class="input-box" value="12" placeholder="বর্তমান ভোল্টেজ">
+        </div>
+
+        <div class="form-group">
+          <label>বর্তমান জানা মোট প্যাঁচ সংখ্যা:</label>
+          <span class="hint">আগের ভোল্টেজে সেকেন্ডারিতে মোট কয়টি প্যাঁচ ছিল (যেমন: 80)</span>
+          <input type="number" id="turnsOld" class="input-box" value="80" placeholder="আগের মোট প্যাঁচ">
+        </div>
+
+        <div class="form-group">
+          <label>কাঙ্ক্ষিত নতুন ভোল্টেজ (V):</label>
+          <span class="hint">বাড়াতে চাইলে বেশি লিখুন (যেমন 13.5), কমাতে চাইলে কম লিখুন (যেমন 9)</span>
+          <input type="number" step="0.1" id="voltNew" class="input-box" value="13.5" placeholder="নতুন ভোল্টেজ">
+        </div>
+
+        <button class="btn btn-green" onclick="calculateVoltage()">নতুন প্যাঁচের হিসাব বের করুন</button>
+
+        <div id="resVolt" class="result-box">
+          <div class="result-item">
+            <span style="color: var(--text-muted);">প্রতি ভোল্টের প্যাঁচ (TPV):</span>
+            <span class="result-val" id="outTpv">-</span>
+          </div>
+          <div class="result-item">
+            <span style="color: var(--text-muted);">নতুন মোট প্রয়োজনীয় প্যাঁচ:</span>
+            <span class="result-val badge-highlight" id="outNewTurns">-</span>
+          </div>
+          <div class="result-item">
+            <span style="color: var(--text-muted);">করণীয় পরিবর্তন:</span>
+            <span class="result-val" id="outTurnAction" style="font-weight: 800;">-</span>
+          </div>
+          <div class="result-item">
+            <span style="color: var(--text-muted);">লোড ড্রপ সহ সুপারিশ:</span>
+            <span class="result-val" id="outRecTurns" style="color: var(--accent-green);">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ক্যালকুলেটর ৩: তারের মোট দৈর্ঘ্য -->
+      <div class="card">
+        <div class="card-title title-orange">
+          <span>📏</span>
+          <span>৩. প্রয়োজনীয় তারের মোট দৈর্ঘ্য নির্ণয়</span>
+        </div>
+
+        <div class="form-group">
+          <label>ববিনে ১টি সম্পূর্ণ প্যাঁচের পরিধি (ইঞ্চিতে):</label>
+          <span class="hint">ববিনের চারপাশে তার ঘুরিয়ে ১টি প্যাঁচ দিলে যত ইঞ্চি লাগে (যেমন: 6.5)</span>
+          <input type="number" step="0.1" id="bobbinPerimeter" class="input-box" value="6.5" placeholder="১ প্যাঁচের মাপ">
+        </div>
+
+        <div class="form-group">
+          <label>মোট যতটি প্যাঁচ দিতে হবে:</label>
+          <span class="hint">ক্যালকুলেটর ২-এ পাওয়া প্যাঁচ সংখ্যাটি এখানে লিখুন</span>
+          <input type="number" id="totalTurnsToWind" class="input-box" placeholder="প্যাঁচ সংখ্যা">
+        </div>
+
+        <div class="form-group">
+          <label>বাইরে টার্মিনাল বের রাখার জন্য তার (ইঞ্চিতে):</label>
+          <span class="hint">কানেকশন ও ঝালাইয়ের জন্য বাড়তি তার (ডিফল্ট: ৮-১০ ইঞ্চি)</span>
+          <input type="number" id="terminalLead" class="input-box" value="10" placeholder="টার্মিনাল তার">
+        </div>
+
+        <button class="btn btn-orange" onclick="calculateLength()">তারের মোট পরিমাপ দেখুন</button>
+
+        <div id="resLength" class="result-box">
+          <div class="result-item">
+            <span style="color: var(--text-muted);">কয়েলের ভেতরের তার:</span>
+            <span class="result-val" id="outWindingIn">-</span>
+          </div>
+          <div class="result-item">
+            <span style="color: var(--text-muted);">টার্মিনালসহ মোট তার (ইঞ্চি):</span>
+            <span class="result-val" id="outTotalInches">-</span>
+          </div>
+          <div class="result-item">
+            <span style="color: var(--text-muted);">ফিতা দিয়ে কাটার মাপ (ফুট ও মিটার):</span>
+            <span class="result-val badge-highlight" id="outTotalFeet">-</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ============================================== -->
+    <!-- ট্যাব ৩: নিরাপত্তা চেকলিস্ট ও টেস্ট -->
+    <!-- ============================================== -->
+    <div id="tab-checklist" class="tab-content">
+      <div class="card">
+        <div class="card-title title-purple">
+          <span>🛡️</span>
+          <span>বিদ্যুতে লাইন দেওয়ার আগে চূড়ান্ত নিরাপত্তা চেকলিস্ট</span>
+        </div>
+
+        <!-- টেস্ট ১ -->
+        <div class="guide-step">
+          <span class="step-badge badge-cyan">টেস্ট ১</span>
+          <h3>কন্টিনিউটি ও শর্ট সার্কিট পরীক্ষা</h3>
+          <p>ববিনে লোহার পাতি ঢোকানোর পর এবং কারেন্টে দেওয়ার আগে কয়েল দুটি অবশ্যই পরীক্ষা করতে হবে:</p>
+          
+          <p><strong>পদ্ধতি ক: মাল্টিমিটার দিয়ে (প্রধান পদ্ধতি):</strong></p>
+          <ul>
+            <li>মাল্টিমিটারটিকে **Continuity / Buzzer Mode** অথবা ওহম (Ω) রেঞ্জে সেট করুন।</li>
+            <li><strong>প্রাইমারির দুই মাথা:</strong> মিটারের প্রোব ধরলে বিপ শব্দ করবে বা নির্দিষ্ট রেজিস্ট্যান্স দেখাবে (কয়েল ভালো আছে)।</li>
+            <li><strong>সেকেন্ডারির দুই মাথা:</strong> মিটারের প্রোব ধরলে বিপ শব্দ করবে বা খুব কম রোধ দেখাবে (কয়েল সচল আছে)।</li>
+            <li><strong>সবচেয়ে জরুরি পরীক্ষা (শর্ট টেস্ট):</strong> মিটারের একটি প্রোব প্রাইমারির তারে এবং অপর প্রোবটি সেকেন্ডারির তারে ধরুন। <strong>এখানে কোনো বিপ বাজবে না বা মিটার কোনো মান দেখাবে না (OL / Open Loop থাকবে)!</strong> যদি বিপ বাজে, তবে কয়েল শর্ট রয়েছে—কোনো অবস্থাতেই কারেন্টে লাইন দেওয়া যাবে না।</li>
+          </ul>
+
+          <p><strong>পদ্ধতি খ: মাল্টিমিটার না থাকলে (৩.৭V ব্যাটারি ও এলইডি দিয়ে):</strong></p>
+          <ul>
+            <li>একটি ৩.৭ ভোল্টের ব্যাটারির (বা পেন্সিল ব্যাটারি) এক প্রান্তের সাথে একটি ছোট ৩V এলইডি লাইটের একটি তার জোড়া দিন।</li>
+            <li>এবার ব্যাটারির অন্য প্রান্ত এবং লাইটের অন্য প্রান্তকে দুটি টেস্ট তার হিসেবে ব্যবহার করুন (তার দুটি স্পর্শ করলে লাইট জ্বলবে)।</li>
+            <li>প্রাইমারির দুই মাথায় ধরলে লাইট জ্বলবে, সেকেন্ডারির দুই মাথায় ধরলে লাইট জ্বলবে।</li>
+            <li><strong>কিন্তু একটি তার প্রাইমারিতে এবং অন্যটি সেকেন্ডারিতে ধরলে লাইট কোনোভাবেই জ্বলবে না!</strong> (লাইট জ্বললে বুঝতে হবে শর্ট সার্কিট হয়েছে)।</li>
+          </ul>
+        </div>
+
+        <!-- টেস্ট ২ -->
+        <div class="guide-step">
+          <span class="step-badge badge-orange">টেস্ট ২</span>
+          <h3>৬০ ওয়াটের সিরিজ টেস্ট বোর্ড পরীক্ষা (বাধ্যতামূলক)</h3>
+          <p>কখনোই রিউইন্ডিং করা ট্রান্সফরমার সরাসরি দেওয়ালের সকেটে লাগাবেন না। সবসময় একটি ৬০ ওয়াটের সাধারণ ফিলামেন্ট বাল্বের সিরিজ বোর্ডে প্রথম লাইন দিন:</p>
+          <ul>
+            <li><strong>বাল্ব যদি একদম না জ্বলে বা লালচে হয়ে নিভু নিভু থাকে:</strong> ট্রান্সফরমার ১০০% নিখুঁত ও নিরাপদ আছে! এবার আপনি নিশ্চিন্তে সরাসরি মেইন লাইনে দিতে পারেন।</li>
+            <li><strong>বাল্ব যদি পূর্ণ উজ্জ্বলতায় জ্বলে ওঠে:</strong> বুঝবেন কয়েলের ভেতরে শর্ট সার্কিট হয়েছে। সাথে সাথে প্লাগ খুলে ফেলুন।</li>
+          </ul>
+        </div>
+
+        <!-- টেস্ট ৩ -->
+        <div class="guide-step">
+          <span class="step-badge badge-green">টেস্ট ৩</span>
+          <h3>আউটপুট ভোল্টেজ পরীক্ষা করার নিয়ম</h3>
+          <ul>
+            <li><strong>মাল্টিমিটার থাকলে:</strong> মাল্টিমিটারটিকে AC Voltage (20V বা 200V AC) মোডে রেখে সেকেন্ডারির দুই মাথায় ধরলে সরাসরি আউটপুট ভোল্টেজ দেখতে পাবেন।</li>
+            <li><strong>মাল্টিমিটার না থাকলে:</strong> আউটপুটের তার দুটিতে একটি ১২ ভোল্টের ডিসি ফিলামেন্ট বাল্ব (যেমন মোটরসাইকেলের ছোট বাল্ব) লাগান। যদি বাল্বটি স্বাভাবিকের চেয়ে উজ্জ্বল আলো দেয়, তবে বুঝবেন কাঙ্ক্ষিত ১৩.৫V নিখুঁতভাবে তৈরি হয়েছে।</li>
+          </ul>
+        </div>
+
+        <div class="warning-box">
+          <strong>জরুরি জীবনরক্ষা সতর্কতা:</strong> ২২০ ভোল্ট এসি বিদ্যুৎ মারাত্মক বিপজ্জনক। কাজ করার সময় পায়ে শুকনো রাবারের জুতো পরে থাকুন এবং লাইন অন থাকা অবস্থায় কখনোই খালি হাতে ট্রান্সফরমারের কোনো তার স্পর্শ করবেন না।
+        </div>
+      </div>
+    </div>
+
+    <!-- ফুটার -->
+    <footer>
+      <p style="margin-bottom: 6px; font-weight: 800; color: var(--text-main);">
+        নির্মাণ ও পরিচালনায়: MRS Engineers BD
+      </p>
+      <p style="margin-bottom: 6px;">
+        ইমেইল: <a href="mailto:mrs.engineers.bd26@gmail.com">mrs.engineers.bd26@gmail.com</a>
+      </p>
+      <p>
+        অফিসিয়াল ওয়েবসাইট: <a href="https://mrs-engineersbd.blogspot.com/" target="_blank">mrs-engineersbd.blogspot.com</a>
+      </p>
+      <p style="margin-top: 10px; font-size: 11.5px; opacity: 0.75;">
+        © সর্বস্বত্ব সংরক্ষিত | পাওয়ার ও ইলেকট্রনিক্স টেকনোলজি রিসার্চ
+      </p>
+    </footer>
+
+  </div>
+
+  <script>
+    // SWG ডাটাবেজ
+    const swgDatabase = [
+      { swg: "10 SWG", diaIn: 0.131, diaMm: 3.33, amp: "15.0 - 18.0 A" },
+      { swg: "12 SWG", diaIn: 0.107, diaMm: 2.72, amp: "9.5 - 11.0 A" },
+      { swg: "14 SWG", diaIn: 0.083, diaMm: 2.11, amp: "5.5 - 6.5 A" },
+      { swg: "15 SWG", diaIn: 0.075, diaMm: 1.90, amp: "4.5 - 5.5 A" },
+      { swg: "16 SWG", diaIn: 0.067, diaMm: 1.70, amp: "4.0 - 4.8 A" },
+      { swg: "17 SWG", diaIn: 0.059, diaMm: 1.49, amp: "3.2 - 3.8 A" },
+      { swg: "18 SWG", diaIn: 0.050, diaMm: 1.27, amp: "2.6 - 3.2 A" },
+      { swg: "19 SWG", diaIn: 0.043, diaMm: 1.08, amp: "2.0 - 2.5 A" },
+      { swg: "20 SWG", diaIn: 0.038, diaMm: 0.97, amp: "1.6 - 2.0 A" },
+      { swg: "21 SWG", diaIn: 0.034, diaMm: 0.87, amp: "1.3 - 1.6 A" },
+      { swg: "22 SWG", diaIn: 0.030, diaMm: 0.76, amp: "1.0 - 1.3 A" },
+      { swg: "23 SWG", diaIn: 0.026, diaMm: 0.66, amp: "0.8 - 1.0 A" },
+      { swg: "24 SWG", diaIn: 0.024, diaMm: 0.61, amp: "0.6 - 0.8 A" },
+      { swg: "26 SWG", diaIn: 0.020, diaMm: 0.50, amp: "0.4 - 0.5 A" },
+      { swg: "28 SWG", diaIn: 0.016, diaMm: 0.41, amp: "0.28 - 0.35 A" },
+      { swg: "30 SWG", diaIn: 0.0135, diaMm: 0.34, amp: "0.18 - 0.23 A" },
+      { swg: "32 SWG", diaIn: 0.0118, diaMm: 0.30, amp: "0.13 - 0.17 A" },
+      { swg: "34 SWG", diaIn: 0.0101, diaMm: 0.25, amp: "0.09 - 0.12 A" },
+      { swg: "36 SWG", diaIn: 0.0084, diaMm: 0.21, amp: "0.06 - 0.08 A" }
+    ];
+
+    // ট্যাব পরিবর্তন
+    function switchTab(tabId, btnId) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      
+      document.getElementById(tabId).classList.add('active');
+      document.getElementById(btnId).classList.add('active');
+    }
+
+    // গেজ ইনপুট মেথড টগল
+    function toggleGaugeInputs() {
+      const method = document.getElementById('gaugeMethod').value;
+      if (method === 'pencil') {
+        document.getElementById('methodPencilGroup').style.display = 'block';
+        document.getElementById('methodToolGroup').style.display = 'none';
+      } else {
+        document.getElementById('methodPencilGroup').style.display = 'none';
+        document.getElementById('methodToolGroup').style.display = 'block';
+      }
+    }
+
+    // ১. তারের সাইজ হিসাব
+    function calculateGauge() {
+      const method = document.getElementById('gaugeMethod').value;
+      let singleDiaInches = 0;
+
+      if (method === 'pencil') {
+        const turns = parseFloat(document.getElementById('turnsGiven').value);
+        const width = parseFloat(document.getElementById('measuredWidth').value);
+
+        if (!turns || turns <= 0 || !width || width <= 0) {
+          alert("অনুগ্রহ করে সঠিক প্যাঁচ সংখ্যা ও ফিতার মাপ লিখুন!");
+          return;
+        }
+        singleDiaInches = width / turns;
+      } else {
+        const diaVal = parseFloat(document.getElementById('directDia').value);
+        const unit = document.getElementById('diaUnit').value;
+
+        if (!diaVal || diaVal <= 0) {
+          alert("অনুগ্রহ করে তারের মাপা ব্যাসের মান লিখুন!");
+          return;
+        }
+
+        if (unit === 'mm') {
+          singleDiaInches = diaVal / 25.4;
+        } else {
+          singleDiaInches = diaVal;
+        }
+      }
+
+      // নিকটবর্তী গেজ খোঁজা
+      let matched = swgDatabase[0];
+      let minDifference = Math.abs(singleDiaInches - swgDatabase[0].diaIn);
+
+      for (let i = 1; i < swgDatabase.length; i++) {
+        let diff = Math.abs(singleDiaInches - swgDatabase[i].diaIn);
+        if (diff < minDifference) {
+          minDifference = diff;
+          matched = swgDatabase[i];
+        }
+      }
+
+      document.getElementById('outSwg').innerText = matched.swg;
+      document.getElementById('outDia').innerText = singleDiaInches.toFixed(4) + ' ইঞ্চি (' + (singleDiaInches * 25.4).toFixed(2) + ' মিমি)';
+      document.getElementById('outAmp').innerText = matched.amp;
+
+      document.getElementById('resGauge').style.display = 'block';
+    }
+
+    // ২. ভোল্টেজ ও প্যাঁচ হিসাব
+    function calculateVoltage() {
+      const type = document.getElementById('transType').value;
+      const vOld = parseFloat(document.getElementById('voltOld').value);
+      const tOld = parseFloat(document.getElementById('turnsOld').value);
+      const vNew = parseFloat(document.getElementById('voltNew').value);
+
+      if (!vOld || !tOld || !vNew || vOld <= 0 || tOld <= 0 || vNew <= 0) {
+        alert("অনুগ্রহ করে বর্তমান ভোল্টেজ, বর্তমান প্যাঁচ ও নতুন ভোল্টেজ সঠিকভাবে লিখুন!");
+        return;
+      }
+
+      const tpv = tOld / vOld;
+      const exactNewTurns = Math.round(vNew * tpv);
+      const recNewTurns = Math.ceil(vNew * tpv * 1.025); // ২.৫% লোড ড্রপ সেফটি
+      const diffTurns = exactNewTurns - tOld;
+
+      document.getElementById('outTpv').innerText = tpv.toFixed(3) + ' টার্ন প্রতি ভোল্ট';
+      
+      if (type === 'center') {
+        document.getElementById('outNewTurns').innerText = exactNewTurns + ' + ' + exactNewTurns + ' টি টার্ন (উভয় কয়েলে সমান)';
+      } else {
+        document.getElementById('outNewTurns').innerText = exactNewTurns + ' টি টার্ন';
+      }
+
+      const actionElem = document.getElementById('outTurnAction');
+      if (diffTurns > 0) {
+        actionElem.style.color = "var(--accent-green)";
+        actionElem.innerText = "ভোল্টেজ বাড়াতে হবে: অতিরিক্ত " + diffTurns + " টি প্যাঁচ যোগ করুন";
+      } else if (diffTurns < 0) {
+        actionElem.style.color = "var(--accent-orange)";
+        actionElem.innerText = "ভোল্টেজ কমাতে হবে: বিদ্যমান কয়েল থেকে " + Math.abs(diffTurns) + " টি প্যাঁচ খুলে বাদ দিন";
+      } else {
+        actionElem.style.color = "var(--text-main)";
+        actionElem.innerText = "ভোল্টেজ একই থাকবে, কোনো প্যাঁচ বদলাতে হবে না";
+      }
+
+      document.getElementById('outRecTurns').innerText = recNewTurns + ' টি টার্ন (লোড দেওয়ার পর নিখুঁত ' + vNew + 'V বজায় রাখার জন্য)';
+
+      document.getElementById('resVolt').style.display = 'block';
+
+      // স্বয়ংক্রিয়ভাবে ৩ নম্বর ক্যালকুলেটরে ইনপুট পাঠানো
+      if (diffTurns > 0) {
+        document.getElementById('totalTurnsToWind').value = diffTurns;
+      } else {
+        document.getElementById('totalTurnsToWind').value = exactNewTurns;
+      }
+    }
+
+    // ৩. তারের দৈর্ঘ্য হিসাব
+    function calculateLength() {
+      const perimeter = parseFloat(document.getElementById('bobbinPerimeter').value);
+      const turns = parseFloat(document.getElementById('totalTurnsToWind').value);
+      const lead = parseFloat(document.getElementById('terminalLead').value) || 0;
+
+      if (!perimeter || !turns || perimeter <= 0 || turns <= 0) {
+        alert("অনুগ্রহ করে ববিনের পরিধি ও প্যাঁচ সংখ্যা লিখুন!");
+        return;
+      }
+
+      const coilInches = perimeter * turns;
+      const totalInches = coilInches + lead;
+      const totalFeet = (totalInches / 12).toFixed(1);
+      const totalMeters = (totalInches / 39.37).toFixed(2);
+
+      document.getElementById('outWindingIn').innerText = coilInches.toFixed(1) + ' ইঞ্চি';
+      document.getElementById('outTotalInches').innerText = totalInches.toFixed(1) + ' ইঞ্চি';
+      document.getElementById('outTotalFeet').innerText = totalFeet + ' ফুট (প্রায় ' + totalMeters + ' মিটার)';
+
+      document.getElementById('resLength').style.display = 'block';
+    }
+
+    // ৩টি থিম হ্যান্ডলার (লাইট, ডার্ক, সিস্টেম)
+    function setTheme(theme) {
+      localStorage.setItem('mrs_transformer_theme_mode', theme);
+      applyThemeSetting(theme);
+    }
+
+    function applyThemeSetting(theme) {
+      document.querySelectorAll('.t-btn').forEach(btn => btn.classList.remove('active'));
+
+      if (theme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        document.getElementById('btnLight').classList.add('active');
+      } else if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('btnDark').classList.add('active');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        document.getElementById('btnSystem').classList.add('active');
+      }
+    }
+
+    // পেজ লোড হলে সেভ করা থিম লোড হবে
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('mrs_transformer_theme_mode') || 'system';
+      applyThemeSetting(savedTheme);
+    });
+  </script>
+</body>
+</html>
