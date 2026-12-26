@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transformer Voltage Modifier & Wire Engineering Toolkit</title>
+  <style>
+    /* Theme Color Variables */
+    :root {
+      --bg-body: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-input: #f8fafc;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent-cyan: #0284c7;
+      --accent-green: #16a34a;
+      --accent-orange: #ea580c;
+      --accent-purple: #9333ea;
+      --card-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+      --header-bg: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      --header-text: #ffffff;
+      --btn-active-bg: #0284c7;
+      --btn-active-text: #ffffff;
+    }
+
+    [data-theme="dark"] {
+      --bg-body: #070b14;
+      --bg-card: #0f172a;
+      --bg-input: #1e293b;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-green: #4ade80;
+      --accent-orange: #fb923c;
+      --accent-purple: #c084fc;
+      --card-shadow: 0 6px 25px rgba(0, 0, 0, 0.45);
+      --header-bg: linear-gradient(135deg, #0f172a 0%, #031024 100%);
+      --header-text: #f8fafc;
+      --btn-active-bg: #38bdf8;
+      --btn-active-text: #070b14;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg-body: #070b14;
+        --bg-card: #0f172a;
+        --bg-input: #1e293b;
+        --border-color: #334155;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --accent-cyan: #38bdf8;
+        --accent-green: #4ade80;
+        --accent-orange: #fb923c;
+        --accent-purple: #c084fc;
+        --card-shadow: 0 6px 25px rgba(0, 0, 0, 0.45);
+        --header-bg: linear-gradient(135deg, #0f172a 0%, #031024 100%);
+        --header-text: #f8fafc;
+        --btn-active-bg: #38bdf8;
+        --btn-active-text: #070b14;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      padding: 12px;
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    /* Header Design */
+    header {
+      padding: 22px 16px;
+      margin-bottom: 20px;
+      border-radius: 18px;
+      background: var(--header-bg);
+      color: var(--header-text);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+      text-align: center;
+    }
+
+    /* 3 Theme Buttons */
+    .theme-button-group {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 30px;
+      padding: 4px;
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+
+    .t-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    .t-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    header h1 {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 13.5px;
+      opacity: 0.92;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    /* 3 Primary Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 22px;
+      background: var(--bg-card);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+    }
+
+    .tab-btn {
+      padding: 12px 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tab-btn .tab-icon {
+      font-size: 17px;
+    }
+
+    .tab-btn.active {
+      background: var(--btn-active-bg);
+      color: var(--btn-active-text);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Card Design */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .card-title {
+      font-size: 17.5px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px dashed var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    /* Accent Colors */
+    .title-cyan { color: var(--accent-cyan); }
+    .title-green { color: var(--accent-green); }
+    .title-orange { color: var(--accent-orange); }
+    .title-purple { color: var(--accent-purple); }
+
+    /* Guide Section Styles */
+    .guide-step {
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .guide-step:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .step-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+
+    .badge-cyan { background: rgba(56, 189, 248, 0.15); color: var(--accent-cyan); border: 1px solid var(--accent-cyan); }
+    .badge-green { background: rgba(74, 222, 128, 0.15); color: var(--accent-green); border: 1px solid var(--accent-green); }
+    .badge-orange { background: rgba(251, 146, 60, 0.15); color: var(--accent-orange); border: 1px solid var(--accent-orange); }
+    .badge-purple { background: rgba(192, 132, 252, 0.15); color: var(--accent-purple); border: 1px solid var(--accent-purple); }
+
+    .guide-step h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .guide-step p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .guide-step ul {
+      margin-left: 20px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .guide-step li {
+      margin-bottom: 6px;
+    }
+
+    .info-box {
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 4px solid var(--accent-cyan);
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 13.5px;
+      color: var(--text-main);
+      margin: 12px 0;
+    }
+
+    .warning-box {
+      background: rgba(251, 146, 60, 0.12);
+      border-left: 4px solid var(--accent-orange);
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 13.5px;
+      color: var(--text-main);
+      margin: 12px 0;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .input-box, select.input-box {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--text-main);
+      font-size: 14.5px;
+      outline: none;
+    }
+
+    .input-box:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.2);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+      color: #ffffff;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-cyan { background: linear-gradient(90deg, #0284c7, #0369a1); }
+    .btn-green { background: linear-gradient(90deg, #16a34a, #15803d); }
+    .btn-orange { background: linear-gradient(90deg, #ea580c, #c2410c); }
+
+    /* Result Box */
+    .result-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      display: none;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 13.5px;
+    }
+
+    .result-item:last-child {
+      border-bottom: none;
+    }
+
+    .result-val {
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .badge-highlight {
+      color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.15);
+      padding: 3px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--accent-cyan);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 24px 12px 35px 12px;
+      margin-top: 25px;
+      border-top: 1px solid var(--border-color);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <!-- Header with 3 Theme Buttons -->
+    <header>
+      <div class="theme-button-group">
+        <button id="btnLight" class="t-btn" onclick="setTheme('light')">☀️ Light</button>
+        <button id="btnDark" class="t-btn" onclick="setTheme('dark')">🌙 Dark</button>
+        <button id="btnSystem" class="t-btn active" onclick="setTheme('system')">💻 System</button>
+      </div>
+
+      <h1>Transformer Voltage Modifier & Wire Toolkit</h1>
+      <p>A comprehensive engineering guide and interactive calculator to easily increase or decrease the voltage of any standard or center-tapped transformer</p>
+    </header>
+
+    <!-- 3 Main Navigation Tabs -->
+    <div class="nav-tabs">
+      <button id="tabBtn1" class="tab-btn active" onclick="switchTab('tab-guide', 'tabBtn1')">
+        <span class="tab-icon">📖</span>
+        <span>Complete Guide</span>
+      </button>
+      <button id="tabBtn2" class="tab-btn" onclick="switchTab('tab-calc', 'tabBtn2')">
+        <span class="tab-icon">⚙️</span>
+        <span>Calculators</span>
+      </button>
+      <button id="tabBtn3" class="tab-btn" onclick="switchTab('tab-checklist', 'tabBtn3')">
+        <span class="tab-icon">🛡️</span>
+        <span>Safety & Testing</span>
+      </button>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- TAB 1: COMPLETE PRACTICAL GUIDE (DEFAULT) -->
+    <!-- ============================================== -->
+    <div id="tab-guide" class="tab-content active">
+      <div class="card">
+        <div class="card-title title-cyan">
+          <span>📘</span>
+          <span>Professional Guide to Transformer Voltage Modification & Winding</span>
+        </div>
+
+        <!-- Introduction -->
+        <div class="guide-step">
+          <p style="font-size: 14px; color: var(--text-main); font-weight: 600;">
+            Whether you are a student learning electromagnetic systems or a technician customizing voltages for custom circuit projects—each step below explains exact shop practices alongside practical, easily accessible workshop alternatives.
+          </p>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="guide-step">
+          <span class="step-badge badge-cyan">Step 1: Fundamental Theory</span>
+          <h3>How Does Transformer Voltage Actually Work?</h3>
+          <p>A standard laminated core-type transformer consists of two primary winding assemblies—</p>
+          <ul>
+            <li><strong>Primary Winding:</strong> Connected directly to the 220V AC mains. It generates an intense, continuously reversing alternating magnetic field (Magnetic Flux) inside the laminated iron core.</li>
+            <li><strong>Secondary Winding:</strong> Positioned inside the magnetic field without any direct electrical connection to the primary. By Faraday's Law of Mutual Induction, it converts the magnetic energy into our required lower voltage (such as 12V).</li>
+          </ul>
+          <div class="info-box">
+            <strong>Core Principle:</strong> Every turn of secondary wire captures a fixed amount of magnetic induction. Adding more turns increases output voltage; removing turns reduces output voltage.
+          </div>
+        </div>
+
+        <!-- Step 2: Wire Gauge Measurement -->
+        <div class="guide-step">
+          <span class="step-badge badge-green">Step 2: Wire Gauge Measurement</span>
+          <h3>How to Accurately Determine Copper Wire Gauge (SWG)</h3>
+          <p>Knowing your wire size is essential because conductor thickness determines the maximum safe current (Ampere) the transformer can deliver continuously without overheating:</p>
+          
+          <p><strong>Method A: Standard Scale or Tape Measure (No specialized tools required):</strong></p>
+          <ul>
+            <li>Take a round pencil, pen, or smooth cylinder.</li>
+            <li>Wrap the enameled copper wire tightly around the cylinder for <strong>10 consecutive turns</strong> (ensure the turns touch each other tightly side-by-side with zero gaps or crossovers).</li>
+            <li>Use a ruler or measuring tape to measure the total span/width of the 10 turns in inches.</li>
+            <li>Divide the total measurement by <strong>10</strong> to obtain the exact outer diameter of a single turn.</li>
+          </ul>
+          <div class="info-box">
+            <strong>Quick Reference (Outer Diameter with Enamel for 10 Turns):</strong><br>
+            • Exactly 0.50" (Half inch) across 10 turns = <strong>18 SWG</strong> (Current capacity: ~3.0–3.5 Amps)<br>
+            • Approx. 0.45" across 10 turns = <strong>19 SWG</strong> (Current capacity: ~2.0–2.5 Amps)<br>
+            • Approx. 0.40" across 10 turns = <strong>20 SWG</strong> (Current capacity: ~1.5–2.0 Amps)<br>
+            • Approx. 0.64" across 10 turns = <strong>16 SWG</strong> (Current capacity: ~4.5–5.0 Amps)
+          </div>
+
+          <p><strong>Method B: Using a Micrometer or Vernier Caliper:</strong></p>
+          <ul>
+            <li>Measure the wire directly over its cured enamel insulation in millimeters or inches, then input the value directly into our calculator to obtain the exact SWG designation.</li>
+          </ul>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="guide-step">
+          <span class="step-badge badge-orange">Step 3: Mathematical Formula</span>
+          <h3>Calculating Turns for Voltage Adjustment (The TPV Ratio)</h3>
+          <p>Every transformer has a constant physical characteristic known as <strong>TPV (Turns Per Volt)</strong>, representing how many wire turns are required to produce 1 Volt:</p>
+          <div class="info-box">
+            <strong>TPV = Total Existing Turns ÷ Existing Output Voltage</strong><br>
+            <em>Example:</em> If a 12V secondary winding has 80 turns, then TPV = 80 ÷ 12 = <strong>6.667 Turns Per Volt</strong>.
+          </div>
+          <p>Now calculate according to your desired outcome:</p>
+          <ul>
+            <li><strong>To Increase Voltage (e.g., to 13.5V):</strong> Required total turns = 13.5 × 6.667 = <strong>90 turns</strong>. Add 10 additional turns to the original 80-turn winding.</li>
+            <li><strong>To Decrease Voltage (e.g., to 9V):</strong> Required total turns = 9 × 6.667 = <strong>60 turns</strong>. Unwind and cut away 20 turns from the existing secondary.</li>
+          </ul>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="guide-step">
+          <span class="step-badge badge-purple">Step 4: Configuration Types</span>
+          <h3>Standard Single (0-12V) vs. Center-Tapped (12-0-12V) Windings</h3>
+          <ul>
+            <li><strong>Single Output Transformer (2 output leads):</strong> E.g., 0–12V. Contains a single continuous winding. Modifying turns from either side directly changes the output voltage.</li>
+            <li><strong>Center-Tapped Transformer (3 output leads):</strong> E.g., 12–0–12V. Contains two identical winding sections sharing a common center tap (0V). When modifying voltage (e.g., up to 13.5–0–13.5V), you must add or subtract an <em>equal number of turns on both sections</em> to maintain magnetic and electrical balance.</li>
+          </ul>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="guide-step">
+          <span class="step-badge badge-cyan">Step 5: Unwinding & Turn Tracking</span>
+          <h3>Techniques for Unwinding and Counting Existing Turns</h3>
+          <p>When unwinding the old secondary coil, counting and noting down each turn is the safest approach.</p>
+          <p><strong>What if you forget to count turns while unwinding?</strong><br>
+          Measure the total length of the unwound secondary wire with a tape measure (e.g., 520 inches). Then wrap one single test turn around the bobbin to determine the average single-turn perimeter (e.g., 6.5 inches). Divide the total wire length by the single-turn perimeter: 520 ÷ 6.5 = <strong>80 turns</strong>!</p>
+        </div>
+
+        <!-- Step 6: Insulation Materials -->
+        <div class="guide-step">
+          <span class="step-badge badge-green">Step 6: Layer Insulation</span>
+          <h3>Professional Insulation Paper vs. Workshop Alternatives</h3>
+          <ul>
+            <li><strong>Professional Materials (Recommended):</strong> 
+              Motor rewinders use **Presspan Paper (5 or 7 mil)**, **Nomex/Mylar Polyester Film**, or **Oiled Electrical Kraft Paper**. These materials provide high dielectric strength and heat endurance.
+            </li>
+            <li><strong>Practical Workshop Alternatives (If factory paper is unavailable):</strong> 
+              Over the 220V primary winding, apply 2 to 3 tight, uniform wraps of sturdy cardstock (such as thin book cover card) secured with tape. Between individual secondary layers, use a single layer of smooth, thin paper (such as clean book pages or bond paper).
+            </li>
+          </ul>
+          <div class="warning-box">
+            <strong>Crucial Rule:</strong> Never use thick corrugated cardboard between secondary layers. Excessive paper thickness expands the coil window, preventing the iron core laminations (E-I plates) from fitting back in.
+          </div>
+        </div>
+
+        <!-- Step 7: Enamel Repair -->
+        <div class="guide-step">
+          <span class="step-badge badge-orange">Step 7: Wire Repair</span>
+          <h3>Fixing Scratched or Peeled Enamel Insulation</h3>
+          <p>When reusing copper wire, isolated scratches can expose bare copper. Prevent turn-to-turn short circuits using these tested methods:</p>
+          <ul>
+            <li><strong>Professional Solution:</strong> Apply standard **Electrical Insulating Varnish** with a fine brush or dropper over the scratched spot and let it dry thoroughly.</li>
+            <li><strong>Accessible Alternative:</strong> Apply a single drop of **Cyanoacrylate (Super Glue)** over the bare spot using a toothpick or fine applicator, spreading it thin. Cyanoacrylate cures into an insoluble dielectric insulator. Alternatively, slide a small slip of thin paper alongside the bare spot to keep it isolated from adjacent turns.</li>
+          </ul>
+        </div>
+
+        <!-- Step 8: Core Assembly -->
+        <div class="guide-step">
+          <span class="step-badge badge-purple">Step 8: Core Stacking</span>
+          <h3>Assembling Laminated 'E' and 'I' Core Plates Properly</h3>
+          <ul>
+            <li><strong>'E' Laminations:</strong> Insert the center tongue of the 'E' plate through the bobbin tunnel in an alternating pattern—one from the left side, the next from the right side. Repeat until the bobbin is completely packed.</li>
+            <li><strong>'I' Laminations:</strong> Once all 'E' plates are installed, slide the straight 'I' plates into the alternating open slots on both sides. Avoid pressing downward with raw vertical force (which bends the thin silicon steel). Instead, insert one corner into the slot first and slide it in diagonally.</li>
+          </ul>
+          <div class="info-box">
+            <strong>Important:</strong> A firmly compacted, tight core stack ensures silent, hum-free operation under alternating magnetic excitation.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- TAB 2: AUTOMATIC CALCULATORS & TOOLBOX -->
+    <!-- ============================================== -->
+    <div id="tab-calc" class="tab-content">
+
+      <!-- Calculator 1: Wire Gauge Identifier -->
+      <div class="card">
+        <div class="card-title title-cyan">
+          <span>📐</span>
+          <span>1. Determine Copper Wire Gauge (SWG)</span>
+        </div>
+
+        <div class="form-group">
+          <label>Select Measurement Method:</label>
+          <select id="gaugeMethod" class="input-box" onchange="toggleGaugeInputs()">
+            <option value="pencil">Method A: Standard Tape & Cylinder (No specialized tools)</option>
+            <option value="tool">Method B: Direct Micrometer or Vernier Caliper</option>
+          </select>
+        </div>
+
+        <!-- Method A -->
+        <div id="methodPencilGroup">
+          <div class="form-group">
+            <label>Number of tightly wound turns on cylinder:</label>
+            <span class="hint">E.g., 5, 10, 15, or 20 turns (wound side-by-side without gaps)</span>
+            <input type="number" id="turnsGiven" class="input-box" value="10" placeholder="Enter turn count">
+          </div>
+
+          <div class="form-group">
+            <label>Total measured span of the wound turns (Inches):</label>
+            <span class="hint">E.g., for 10 turns measuring half an inch, enter 0.5 or 0.45</span>
+            <input type="number" step="0.001" id="measuredWidth" class="input-box" placeholder="E.g., 0.5">
+          </div>
+        </div>
+
+        <!-- Method B -->
+        <div id="methodToolGroup" style="display: none;">
+          <div class="form-group">
+            <label>Directly measured single-wire outer diameter:</label>
+            <span class="hint">Measured across the wire with its enamel coating</span>
+            <div style="display: flex; gap: 8px;">
+              <input type="number" step="0.001" id="directDia" class="input-box" placeholder="E.g., 1.25">
+              <select id="diaUnit" class="input-box" style="max-width: 130px;">
+                <option value="mm">Millimeters (mm)</option>
+                <option value="inch">Inches (in)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-cyan" onclick="calculateGauge()">Calculate Gauge & Ampere Rating</button>
+
+        <div id="resGauge" class="result-box">
+          <div class="result-item">
+            <span style="color: var(--text-muted);">Identified Wire Gauge:</span>
+            <span class="result-val badge-highlight" id="outSwg">-</span>
+          </div>
+          <div class="result-item">
+            <span style="color: var(--text-muted);">Single Wire Diameter:</span>
+            <span class="result-val" id="outDia">-</span>
+          </div>
+          <div class="result-item">
+            <span style="color: var(--text-muted);">Safe Continuous Current:</span>
+            <span class="result-val" id="outAmp" style="color: var(--accent-green);">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calculator 2: Voltage & Turns Modifier -->
+      <div class="card">
+        <div class="card-title title-green">
+          <span>⚡</span>
+          <span>2. Voltage Modification & Required Turns</span>
+        </div>
+
+        <div class="form-group">
+          <label>Select Transformer Type:</label>
+          <select id="transType" class="input-box">
+            <option value="single">Standard Single Secondary (0 - 12V / 0 - 24V etc.)</option>
+            <option value="center">Center-Tapped Secondary (12 - 0 - 12V / 24 - 0 - 24V etc.)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Current Known Output Voltage (V):</label>
+          <span class="hint">E.g., 12 (for center-tapped 12-0-12V, enter 12 for one half)</span>
+          <input type="number" step="0.1" id="voltOld" class="input-box" value="12" placeholder="Current Voltage">
+        </div>
+
+        <div class="form-group">
+          <label>Current Total Turns Count:</label>
+          <span class="hint">Number of turns in the original secondary winding (e.g., 80)</span>
+          <input type="number" id="turnsOld" class="input-box" value="80" placeholder="Original Turns">
+        </div>
+
+        <div class="form-group">
+          <label>Desired Target Output Voltage (V):</label>
+          <span class="hint">Enter higher value to increase (e.g., 13.5), or lower to decrease (e.g., 9)</span>
+          <input type="number" step="0.1" id="voltNew" class="input-box" value="13.5" placeholder="New Target Voltage">
+        </div>
+
+        <button class="btn btn-green" onclick="calculateVoltage()">Calculate Turns Modification</button>
+
+        <div id="resVolt" class="result-box">
+          <div class="result-item">
+            <span style="color: var(--text-muted);">Turns Per Volt (TPV):</span>
+            <span class="result-val" id="outTpv">-</span>
+          </div>
+          <div class="result-item">
+            <span style="color: var(--text-muted);">Total Target Turns:</span>
+            <span class="result-val badge-highlight" id="outNewTurns">-</span>
+          </div>
+          <div class="result-item">
+            <span style="color: var(--text-muted);">Action Required:</span>
+            <span class="result-val" id="outTurnAction" style="font-weight: 800;">-</span>
+          </div>
+          <div class="result-item">
+            <span style="color: var(--text-muted);">Recommended with Load-Drop Cushion:</span>
+            <span class="result-val" id="outRecTurns" style="color: var(--accent-green);">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calculator 3: Required Wire Length -->
+      <div class="card">
+        <div class="card-title title-orange">
+          <span>📏</span>
+          <span>3. Required Copper Wire Length</span>
+        </div>
+
+        <div class="form-group">
+          <label>Perimeter for 1 Single Turn (Inches):</label>
+          <span class="hint">Length of wire wrapping once around the bobbin core (e.g., 6.5)</span>
+          <input type="number" step="0.1" id="bobbinPerimeter" class="input-box" value="6.5" placeholder="Perimeter of 1 turn">
+        </div>
+
+        <div class="form-group">
+          <label>Total Turns to Wind:</label>
+          <span class="hint">Enter the turns count calculated from Step 2 above</span>
+          <input type="number" id="totalTurnsToWind" class="input-box" placeholder="Turns count">
+        </div>
+
+        <div class="form-group">
+          <label>Additional Output Lead Terminals (Inches):</label>
+          <span class="hint">Extra wire for outside solder leads and connections (default: 8-10 inches)</span>
+          <input type="number" id="terminalLead" class="input-box" value="10" placeholder="Lead allowance">
+        </div>
+
+        <button class="btn btn-orange" onclick="calculateLength()">Calculate Required Length</button>
+
+        <div id="resLength" class="result-box">
+          <div class="result-item">
+            <span style="color: var(--text-muted);">Internal Winding Wire Length:</span>
+            <span class="result-val" id="outWindingIn">-</span>
+          </div>
+          <div class="result-item">
+            <span style="color: var(--text-muted);">Total Wire with Leads (Inches):</span>
+            <span class="result-val" id="outTotalInches">-</span>
+          </div>
+          <div class="result-item">
+            <span style="color: var(--text-muted);">Cutting Measurement (Feet & Meters):</span>
+            <span class="result-val badge-highlight" id="outTotalFeet">-</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ============================================== -->
+    <!-- TAB 3: SAFETY CHECKLIST & TESTING -->
+    <!-- ============================================== -->
+    <div id="tab-checklist" class="tab-content">
+      <div class="card">
+        <div class="card-title title-purple">
+          <span>🛡️</span>
+          <span>Pre-Powering Final Safety & Inspection Checklist</span>
+        </div>
+
+        <!-- Test 1 -->
+        <div class="guide-step">
+          <span class="step-badge badge-cyan">Test 1</span>
+          <h3>Continuity & Short-Circuit Verification</h3>
+          <p>After inserting the iron core laminations and before connecting to mains power, perform these three fundamental tests:</p>
+          
+          <p><strong>Method A: Using a Digital Multimeter (Standard Method):</strong></p>
+          <ul>
+            <li>Set your multimeter to **Continuity / Buzzer Mode** or low Resistance (Ω) range.</li>
+            <li><strong>Across the two Primary Leads:</strong> The meter should beep or indicate low resistance (confirming primary coil integrity).</li>
+            <li><strong>Across the two Secondary Leads:</strong> The meter should beep or show low resistance (confirming secondary continuity).</li>
+            <li><strong>Crucial Isolation Test (Primary to Secondary):</strong> Place one probe on a Primary lead and the other on a Secondary lead. <strong>The meter must show Open Loop (OL / Infinite Resistance) with NO BEEP!</strong> Any beep indicates an internal insulation failure—never connect it to AC power!</li>
+          </ul>
+
+          <p><strong>Method B: Without a Multimeter (DIY 3.7V Battery & LED Tester):</strong></p>
+          <ul>
+            <li>Connect a 3.7V lithium cell (or 1.5V battery) in series with a 3V LED light, leaving two open wire probe ends (touching the probes lights up the LED).</li>
+            <li>Testing across Primary leads lights the LED. Testing across Secondary leads lights the LED.</li>
+            <li><strong>Testing between Primary and Secondary must NOT light the LED!</strong> If the LED illuminates, an internal short exists.</li>
+          </ul>
+        </div>
+
+        <!-- Test 2 -->
+        <div class="guide-step">
+          <span class="step-badge badge-orange">Test 2</span>
+          <h3>60W Incandescent Series Lamp Test (Mandatory Initial Power-Up)</h3>
+          <p>Never plug a modified transformer directly into wall AC mains. Always route mains power in series through a 60W or 100W filament bulb:</p>
+          <ul>
+            <li><strong>Bulb stays completely dark or exhibits a very dim reddish glow:</strong> The transformer is in normal magnetic equilibrium and 100% safe to connect directly.</li>
+            <li><strong>Bulb glows at full brightness:</strong> A shorted turn or core fault exists. Disconnect mains power immediately.</li>
+          </ul>
+        </div>
+
+        <!-- Test 3 -->
+        <div class="guide-step">
+          <span class="step-badge badge-green">Test 3</span>
+          <h3>Output Voltage Verification</h3>
+          <ul>
+            <li><strong>With a Multimeter:</strong> Switch the meter to AC Voltage range (20V or 200V AC) and probe the secondary output leads under no-load condition.</li>
+            <li><strong>Without a Multimeter:</strong> Connect a standard 12V automotive incandescent bulb to the secondary. A clean, bright glow confirms proper stepped-down voltage generation.</li>
+          </ul>
+        </div>
+
+        <div class="warning-box">
+          <strong>Life-Safety Warning:</strong> 220V AC mains electricity carries lethal shock hazards. Wear dry, rubber-soled footwear, ensure your work area is clean and dry, and never touch open leads while energized.
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <p style="margin-bottom: 6px; font-weight: 800; color: var(--text-main);">
+        Developed & Maintained by: MRS Engineers BD
+      </p>
+      <p style="margin-bottom: 6px;">
+        Email: <a href="mailto:mrs.engineers.bd26@gmail.com">mrs.engineers.bd26@gmail.com</a>
+      </p>
+      <p>
+        Official Website: <a href="https://mrs-engineersbd.blogspot.com/" target="_blank">mrs-engineersbd.blogspot.com</a>
+      </p>
+      <p style="margin-top: 10px; font-size: 11.5px; opacity: 0.75;">
+        © All Rights Reserved | Power & Electronics Technology Research
+      </p>
+    </footer>
+
+  </div>
+
+  <script>
+    // SWG Database Table
+    const swgDatabase = [
+      { swg: "10 SWG", diaIn: 0.131, diaMm: 3.33, amp: "15.0 - 18.0 A" },
+      { swg: "12 SWG", diaIn: 0.107, diaMm: 2.72, amp: "9.5 - 11.0 A" },
+      { swg: "14 SWG", diaIn: 0.083, diaMm: 2.11, amp: "5.5 - 6.5 A" },
+      { swg: "15 SWG", diaIn: 0.075, diaMm: 1.90, amp: "4.5 - 5.5 A" },
+      { swg: "16 SWG", diaIn: 0.067, diaMm: 1.70, amp: "4.0 - 4.8 A" },
+      { swg: "17 SWG", diaIn: 0.059, diaMm: 1.49, amp: "3.2 - 3.8 A" },
+      { swg: "18 SWG", diaIn: 0.050, diaMm: 1.27, amp: "2.6 - 3.2 A" },
+      { swg: "19 SWG", diaIn: 0.043, diaMm: 1.08, amp: "2.0 - 2.5 A" },
+      { swg: "20 SWG", diaIn: 0.038, diaMm: 0.97, amp: "1.6 - 2.0 A" },
+      { swg: "21 SWG", diaIn: 0.034, diaMm: 0.87, amp: "1.3 - 1.6 A" },
+      { swg: "22 SWG", diaIn: 0.030, diaMm: 0.76, amp: "1.0 - 1.3 A" },
+      { swg: "23 SWG", diaIn: 0.026, diaMm: 0.66, amp: "0.8 - 1.0 A" },
+      { swg: "24 SWG", diaIn: 0.024, diaMm: 0.61, amp: "0.6 - 0.8 A" },
+      { swg: "26 SWG", diaIn: 0.020, diaMm: 0.50, amp: "0.4 - 0.5 A" },
+      { swg: "28 SWG", diaIn: 0.016, diaMm: 0.41, amp: "0.28 - 0.35 A" },
+      { swg: "30 SWG", diaIn: 0.0135, diaMm: 0.34, amp: "0.18 - 0.23 A" },
+      { swg: "32 SWG", diaIn: 0.0118, diaMm: 0.30, amp: "0.13 - 0.17 A" },
+      { swg: "34 SWG", diaIn: 0.0101, diaMm: 0.25, amp: "0.09 - 0.12 A" },
+      { swg: "36 SWG", diaIn: 0.0084, diaMm: 0.21, amp: "0.06 - 0.08 A" }
+    ];
+
+    // Tab Switcher
+    function switchTab(tabId, btnId) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      
+      document.getElementById(tabId).classList.add('active');
+      document.getElementById(btnId).classList.add('active');
+    }
+
+    // Toggle Gauge Input Methods
+    function toggleGaugeInputs() {
+      const method = document.getElementById('gaugeMethod').value;
+      if (method === 'pencil') {
+        document.getElementById('methodPencilGroup').style.display = 'block';
+        document.getElementById('methodToolGroup').style.display = 'none';
+      } else {
+        document.getElementById('methodPencilGroup').style.display = 'none';
+        document.getElementById('methodToolGroup').style.display = 'block';
+      }
+    }
+
+    // 1. Calculate Wire Gauge
+    function calculateGauge() {
+      const method = document.getElementById('gaugeMethod').value;
+      let singleDiaInches = 0;
+
+      if (method === 'pencil') {
+        const turns = parseFloat(document.getElementById('turnsGiven').value);
+        const width = parseFloat(document.getElementById('measuredWidth').value);
+
+        if (!turns || turns <= 0 || !width || width <= 0) {
+          alert("Please enter a valid turn count and measured width!");
+          return;
+        }
+        singleDiaInches = width / turns;
+      } else {
+        const diaVal = parseFloat(document.getElementById('directDia').value);
+        const unit = document.getElementById('diaUnit').value;
+
+        if (!diaVal || diaVal <= 0) {
+          alert("Please enter a valid measured wire diameter!");
+          return;
+        }
+
+        if (unit === 'mm') {
+          singleDiaInches = diaVal / 25.4;
+        } else {
+          singleDiaInches = diaVal;
+        }
+      }
+
+      // Find Closest SWG Match
+      let matched = swgDatabase[0];
+      let minDifference = Math.abs(singleDiaInches - swgDatabase[0].diaIn);
+
+      for (let i = 1; i < swgDatabase.length; i++) {
+        let diff = Math.abs(singleDiaInches - swgDatabase[i].diaIn);
+        if (diff < minDifference) {
+          minDifference = diff;
+          matched = swgDatabase[i];
+        }
+      }
+
+      document.getElementById('outSwg').innerText = matched.swg;
+      document.getElementById('outDia').innerText = singleDiaInches.toFixed(4) + ' in (' + (singleDiaInches * 25.4).toFixed(2) + ' mm)';
+      document.getElementById('outAmp').innerText = matched.amp;
+
+      document.getElementById('resGauge').style.display = 'block';
+    }
+
+    // 2. Calculate Voltage & Turns
+    function calculateVoltage() {
+      const type = document.getElementById('transType').value;
+      const vOld = parseFloat(document.getElementById('voltOld').value);
+      const tOld = parseFloat(document.getElementById('turnsOld').value);
+      const vNew = parseFloat(document.getElementById('voltNew').value);
+
+      if (!vOld || !tOld || !vNew || vOld <= 0 || tOld <= 0 || vNew <= 0) {
+        alert("Please enter valid positive values for voltages and turns!");
+        return;
+      }
+
+      const tpv = tOld / vOld;
+      const exactNewTurns = Math.round(vNew * tpv);
+      const recNewTurns = Math.ceil(vNew * tpv * 1.025); // 2.5% load-drop cushion
+      const diffTurns = exactNewTurns - tOld;
+
+      document.getElementById('outTpv').innerText = tpv.toFixed(3) + ' Turns/Volt';
+      
+      if (type === 'center') {
+        document.getElementById('outNewTurns').innerText = exactNewTurns + ' + ' + exactNewTurns + ' Turns (Equal on both sections)';
+      } else {
+        document.getElementById('outNewTurns').innerText = exactNewTurns + ' Turns';
+      }
+
+      const actionElem = document.getElementById('outTurnAction');
+      if (diffTurns > 0) {
+        actionElem.style.color = "var(--accent-green)";
+        actionElem.innerText = "Increase Voltage: Add " + diffTurns + " additional turns";
+      } else if (diffTurns < 0) {
+        actionElem.style.color = "var(--accent-orange)";
+        actionElem.innerText = "Decrease Voltage: Unwind and remove " + Math.abs(diffTurns) + " turns";
+      } else {
+        actionElem.style.color = "var(--text-main)";
+        actionElem.innerText = "Voltage remains unchanged; no modification needed";
+      }
+
+      document.getElementById('outRecTurns').innerText = recNewTurns + ' Turns (To maintain full ' + vNew + 'V under heavy load)';
+
+      document.getElementById('resVolt').style.display = 'block';
+
+      // Automatically populate into Calculator 3
+      if (diffTurns > 0) {
+        document.getElementById('totalTurnsToWind').value = diffTurns;
+      } else {
+        document.getElementById('totalTurnsToWind').value = exactNewTurns;
+      }
+    }
+
+    // 3. Calculate Wire Length
+    function calculateLength() {
+      const perimeter = parseFloat(document.getElementById('bobbinPerimeter').value);
+      const turns = parseFloat(document.getElementById('totalTurnsToWind').value);
+      const lead = parseFloat(document.getElementById('terminalLead').value) || 0;
+
+      if (!perimeter || !turns || perimeter <= 0 || turns <= 0) {
+        alert("Please enter valid positive values for perimeter and turns!");
+        return;
+      }
+
+      const coilInches = perimeter * turns;
+      const totalInches = coilInches + lead;
+      const totalFeet = (totalInches / 12).toFixed(1);
+      const totalMeters = (totalInches / 39.37).toFixed(2);
+
+      document.getElementById('outWindingIn').innerText = coilInches.toFixed(1) + ' inches';
+      document.getElementById('outTotalInches').innerText = totalInches.toFixed(1) + ' inches';
+      document.getElementById('outTotalFeet').innerText = totalFeet + ' ft (~' + totalMeters + ' m)';
+
+      document.getElementById('resLength').style.display = 'block';
+    }
+
+    // 3-Button Theme Handler
+    function setTheme(theme) {
+      localStorage.setItem('mrs_transformer_theme_mode', theme);
+      applyThemeSetting(theme);
+    }
+
+    function applyThemeSetting(theme) {
+      document.querySelectorAll('.t-btn').forEach(btn => btn.classList.remove('active'));
+
+      if (theme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        document.getElementById('btnLight').classList.add('active');
+      } else if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('btnDark').classList.add('active');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        document.getElementById('btnSystem').classList.add('active');
+      }
+    }
+
+    // Load Saved Theme on DOM Ready
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('mrs_transformer_theme_mode') || 'system';
+      applyThemeSetting(savedTheme);
+    });
+  </script>
+</body>
+</html>
