@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>Debug APK থেকে Release APK ও AAB তৈরি — MRS Engineers BD</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-light: #7dd3fc;
+      --accent: #0284c7;
+      --bg: #0b1120;
+      --card: #111827;
+      --surface: #0f172a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #1f2937;
+      --border-light: #334155;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: #f59e0b;
+      --warn-text: #fde68a;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: #ef4444;
+      --danger-text: #fecaca;
+      --info-bg: rgba(59, 130, 246, 0.12);
+      --info-border: #3b82f6;
+      --info-text: #bfdbfe;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --success-border: #10b981;
+      --success-text: #a7f3d0;
+      --code-bg: #050914;
+      --code-text: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 16px 12px 40px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #0f3a63, #0369a1);
+      color: #ffffff;
+      padding: 26px 22px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(125, 211, 252, 0.2);
+      margin-bottom: 22px;
+    }
+
+    .brand-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 14px;
+      opacity: 0.92;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .step-badge {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .step-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-light);
+    }
+
+    ol, ul {
+      padding-left: 20px;
+      margin: 10px 0;
+    }
+
+    li {
+      margin-bottom: 7px;
+      font-size: 15px;
+    }
+
+    p.desc {
+      font-size: 14.5px;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    code.inline {
+      background: #1e293b;
+      color: #7dd3fc;
+      border: 1px solid var(--border-light);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13.5px;
+      word-break: break-word;
+    }
+
+    .code-wrapper {
+      position: relative;
+      background: var(--code-bg);
+      border-radius: 10px;
+      margin: 14px 0;
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+    }
+
+    .code-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e293b;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .copy-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.97);
+    }
+
+    .copy-btn.copied {
+      background: #10b981;
+    }
+
+    pre {
+      padding: 14px;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre;
+    }
+
+    .prompt-pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .callout {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin: 14px 0;
+      font-size: 14px;
+      border-left: 4px solid;
+    }
+
+    .callout-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .callout-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .callout-info {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-text);
+    }
+
+    .callout-success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14.5px;
+    }
+
+    .callout-danger strong {
+      color: #fca5a5;
+    }
+
+    /* Secret Rows */
+    .secret-list {
+      display: grid;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .secret-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 11px 12px;
+      flex-wrap: wrap;
+    }
+
+    .secret-info {
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .secret-name {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--primary-light);
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 2px;
+      word-break: break-all;
+    }
+
+    .secret-desc {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Notepad Customizer Styles */
+    .notepad-card {
+      border: 2px solid var(--accent);
+    }
+
+    .replace-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      margin: 12px 0;
+      background: var(--surface);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .input-group label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 8px 10px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Bengali", monospace;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-replace {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .notepad-textarea {
+      width: 100%;
+      min-height: 260px;
+      padding: 14px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Bengali", monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre;
+      overflow-x: auto;
+      resize: vertical;
+      outline: none;
+    }
+
+    .notepad-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .notepad-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary-lg {
+      background: #10b981;
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-undo {
+      background: #334155;
+      color: #e2e8f0;
+      border: none;
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-undo:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-clear {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .np-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+
+    .np-count {
+      color: var(--muted);
+    }
+
+    .status-msg {
+      font-weight: 600;
+      color: var(--success-text);
+    }
+
+    @media (max-width: 600px) {
+      .replace-bar {
+        grid-template-columns: 1fr;
+      }
+      .btn-replace {
+        width: 100%;
+      }
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 26px;
+      padding: 18px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .footer a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+        padding: 0;
+      }
+      .copy-btn, .notepad-card {
+        display: none;
+      }
+      .card {
+        background: #ffffff;
+        border-color: #cccccc;
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      .step-title {
+        color: #0f4c81;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <header class="header">
+      <div class="brand-tag">MRS Engineers BD • Free Mobile Guide</div>
+      <h1>পুরোনো Debug APK থেকে আসল Release APK ও AAB তৈরি করুন</h1>
+      <p>আগের সিগনেচার হুবহু ঠিক রেখে কম্পিউটার ছাড়াই APKPure বা অন্য ওয়েবসাইটে থাকা পুরোনো অ্যাপের জন্য নতুন Release আপডেট বিল্ড তৈরির সহজ গাইডলাইন</p>
+    </header>
+
+    <!-- PREP -->
+    <section class="card">
+      <div class="step-header">
+        <span class="step-badge">শুরু করার আগে</span>
+        <h2 class="step-title">যা যা লাগবে ও কাজের সহজ ধারণা</h2>
+      </div>
+
+      <ol>
+        <li><strong>Google AI Studio-র মূল প্রজেক্ট:</strong> যে প্রজেক্ট থেকে আপনার আগের Debug APK তৈরি হয়েছিল।</li>
+        <li><strong>আগের পুরোনো APK ফাইল:</strong> যে Debug APK-টি আগে পাবলিশ করেছিলেন (ফোনে সেভ করা থাকতে হবে)।</li>
+        <li><strong>Termux অ্যাপ:</strong> শুধু কীস্টোর যাচাই ও নতুন <code class="inline">.jks</code> ফাইল বানানোর জন্য (F-Droid বা GitHub থেকে ইনস্টল করা)।</li>
+        <li><strong>GitHub অ্যাকাউন্ট:</strong> কোড রাখা ও GitHub Copilot + Actions দিয়ে সম্পূর্ণ ফ্রিতে অ্যাপ বিল্ড করার জন্য।</li>
+      </ol>
+
+      <div class="callout callout-success">
+        <strong>এক কথায় আমরা কী করব:</strong>
+        প্রজেক্ট থেকে আগের সাইনিং কী (<code class="inline">debug.keystore.base64</code>) বের করব &rarr; পুরোনো APK-র সাথে সিগনেচার মিলছে কি না যাচাই করব &rarr; নিজের পাসওয়ার্ড দিয়ে নিরাপদ <code class="inline">.jks</code> বানাব &rarr; GitHub Actions ও Copilot দিয়ে সাইনড Release APK ও AAB তৈরি করব।
+      </div>
+    </section>
+
+    <!-- STEP 1 -->
+    <section class="card">
+      <div class="step-header">
+        <span class="step-badge">ধাপ ১</span>
+        <h2 class="step-title">Google AI Studio থেকে সাইনিং ফাইল বের করুন</h2>
+      </div>
+
+      <p class="desc">শুধু APK ফাইল থেকে সাইনিং কী বের করা যায় না। তাই আপনার মূল প্রজেক্ট থেকে <code class="inline">debug.keystore.base64</code> ফাইলটি বের করে আনতে হবে।</p>
+
+      <ol>
+        <li>Google AI Studio-তে আপনার মূল প্রজেক্টটি ওপেন করুন।</li>
+        <li>নিচের প্রম্পটটি <strong>Copy Prompt</strong> বাটনে চাপ দিয়ে কপি করে চ্যাটে পাঠিয়ে দিন:</li>
+      </ol>
+
+      <div class="code-wrapper">
+        <div class="code-topbar">
+          <span>Google AI Studio Prompt</span>
+          <button class="copy-btn" onclick="copyCode('prompt-aistudio', this)">Copy Prompt</button>
+        </div>
+        <pre id="prompt-aistudio" class="prompt-pre">কঠোর নির্দেশনা: প্রজেক্টের কোনো কোড, UI, Gradle ফাইল বা অন্য কোনো ফাইল একদমই পরিবর্তন, এডিট, ডিলিট বা রি-রাইট করবে না। পুরো প্রজেক্ট ১০০% অপরিবর্তিত থাকবে।
+
+তোমার একমাত্র কাজ:
+১. প্রজেক্টের ভেতর এবং Android এনভায়রনমেন্টে (যেমন ~/.android/debug.keystore, প্রজেক্ট রুট, app/ ফোল্ডার বা যেকোনো .keystore, .jks, .base64 ফাইল) খুঁজে দেখো debug.keystore এবং debug.keystore.base64 ফাইলগুলো কোথায় আছে।
+২. app/build.gradle বা app/build.gradle.kts ফাইলটি শুধু পড়ে দেখো (কোনো পরিবর্তন করবে না)—debug বিল্ডের জন্য কোনো কাস্টম signingConfig, storePassword, keyAlias বা keyPassword দেওয়া আছে কি না।
+৩. প্রজেক্টে যদি আগে থেকেই "Release_Key_Files" নামের কোনো ফোল্ডার থাকে তবে সেটি ব্যবহার করো; আর না থাকলে নিজে নতুন করে "Release_Key_Files" নামে একটি ফোল্ডার তৈরি করো।
+৪. পাওয়া গেলে debug.keystore এবং debug.keystore.base64 (যেটি বা যে দুটিই পাওয়া যাক) সেই ফোল্ডারে শুধু COPY করো (move বা delete করবে না)।
+৫. সবশেষে আমাকে জানাও: ফাইলগুলো কোন path-এ পাওয়া গেছে, ফোল্ডারে কপি হয়েছে কি না, এবং Gradle-এ কোনো ভিন্ন alias বা password দেওয়া থাকলে তা কী।</pre>
+      </div>
+
+      <div class="callout callout-info">
+        <strong>কোথায় কী পরিবর্তন করবেন (কাস্টমাইজেশন):</strong>
+        <ul>
+          <li><strong>ফোল্ডারের নাম (<code class="inline">Release_Key_Files</code>):</strong> প্রজেক্টে আগে থেকেই আপনার কোনো ফোল্ডার থাকলে (বা অন্য নাম দিতে চাইলে) নিচের নোটপ্যাডে নিয়ে <code class="inline">Release_Key_Files</code> লেখাটি বদলে দিন। না বদলালেও AI Studio নিজেই এই ফোল্ডার তৈরি করে নেবে।</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-warn">
+        <strong>মনে রাখুন:</strong>
+        প্রজেক্ট ZIP ডাউনলোড করে খোলার পর যদি ফোল্ডারে শুধু <code class="inline">debug.keystore.base64</code> থাকে আর <code class="inline">debug.keystore</code> না থাকে, তাতে কোনো সমস্যা নেই। <code class="inline">.gitignore</code>-এর কারণে ওটা ZIP-এ আসে না—শুধু <code class="inline">debug.keystore.base64</code> দিয়েই পুরো কাজ হয়ে যাবে।
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="card">
+      <div class="step-header">
+        <span class="step-badge">ধাপ ২</span>
+        <h2 class="step-title">ফোনে ফোল্ডার সাজান ও Termux প্রস্তুত করুন</h2>
+      </div>
+
+      <ol>
+        <li>ফোনের ফাইল ম্যানেজার ওপেন করে <strong>Internal Storage</strong>-এর একদম বাইরে (কোনো ফোল্ডারের ভেতরে নয়) একটি নতুন ফোল্ডার তৈরি করুন। ডিফল্ট নাম দিতে পারেন: <code class="inline">Release_Key_Files</code> <em>(চাইলে নিজের পছন্দের যেকোনো নামও দিতে পারেন)</em>।</li>
+        <li>এই নতুন ফোল্ডারের ভেতরে নিচের দুটি ফাইল কপি করে রাখুন:
+          <ul>
+            <li>ধাপ ১-এ পাওয়া <code class="inline">debug.keystore.base64</code> ফাইলটি।</li>
+            <li>আপনার আগের পাবলিশ করা APK ফাইলটি <em>(সুবিধার জন্য নাম বদলে <code class="inline">old-app.apk</code> রাখতে পারেন, অথবা নিজের ফাইলের আসল নামটি মনে রাখুন)</em>।</li>
+          </ul>
+        </li>
+        <li>ফোনে <strong>Termux</strong> অ্যাপ ওপেন করে নিচের কমান্ডটি চালান <em>(আগে থেকে <code class="inline">apksigner</code> ইনস্টল করা থাকলে এটি বাদ দিতে পারেন)</em>:</li>
+      </ol>
+
+      <div class="code-wrapper">
+        <div class="code-topbar">
+          <span>Termux Setup Command</span>
+          <button class="copy-btn" onclick="copyCode('code-termux-prep', this)">Copy Command</button>
+        </div>
+        <pre id="code-termux-prep">termux-setup-storage &amp;&amp; pkg update -y &amp;&amp; pkg install -y apksigner</pre>
+      </div>
+
+      <div class="callout callout-info">
+        <strong>টিপস:</strong>
+        কমান্ড দেওয়ার পর ফোন থেকে স্টোরেজ পারমিশন চাইলে অবশ্যই <strong>Allow</strong> করে দিন।
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="card">
+      <div class="step-header">
+        <span class="step-badge">ধাপ ৩</span>
+        <h2 class="step-title">পুরোনো APK ও সাইনিং কী মিলছে কি না যাচাই করুন</h2>
+      </div>
+
+      <p class="desc">এই কমান্ড দিয়ে নিশ্চিত হবো যে প্রজেক্ট থেকে পাওয়া <code class="inline">debug.keystore.base64</code> ফাইলটি আসলেই আপনার পুরোনো APK-র কি না।</p>
+
+      <div class="code-wrapper">
+        <div class="code-topbar">
+          <span>Termux Verify Command</span>
+          <button class="copy-btn" onclick="copyCode('code-verify', this)">Copy Command</button>
+        </div>
+        <pre id="code-verify">FOLDER="Release_Key_Files"
+APK_NAME="old-app.apk"
+SRC_ALIAS="androiddebugkey"
+SRC_PASS="android"
+
+tr -d '\r\n' &lt; "/sdcard/$FOLDER/debug.keystore.base64" | base64 -d &gt; ~/test_debug.keystore
+echo "=== KEYSTORE ==="
+keytool -list -v -keystore ~/test_debug.keystore -alias "$SRC_ALIAS" -storepass "$SRC_PASS" | grep -iE "owner|sha1|sha256"
+echo "=== APK ==="
+apksigner verify --print-certs "/sdcard/$FOLDER/$APK_NAME" | grep -iE "dn|sha-1|sha-256"
+rm -f ~/test_debug.keystore</pre>
+      </div>
+
+      <div class="callout callout-info">
+        <strong>কোডের কোথায় কী পরিবর্তন করবেন:</strong>
+        <ul>
+          <li><strong><code class="inline">Release_Key_Files</code>:</strong> ধাপ ২-এ ফোনের Internal Storage-এ অন্য কোনো নামের ফোল্ডার বানালে এখানে সেই নামটি দিন।</li>
+          <li><strong><code class="inline">old-app.apk</code>:</strong> আপনার পুরোনো APK-র নাম ভিন্ন হলে এখানে আসল নামটি দিন।</li>
+          <li><strong><code class="inline">androiddebugkey</code> ও <code class="inline">android</code>:</strong> সাধারণত ডিফল্ট এটাই থাকে। ধাপ ১-এ Google AI Studio যদি ভিন্ন alias বা password দেখায়, তবে শুধু তখনই এগুলো বদলাবেন।</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-success">
+        <strong>সফল হওয়ার চিহ্ন:</strong>
+        স্ক্রিনে <code class="inline">=== KEYSTORE ===</code> এবং <code class="inline">=== APK ===</code>—দুই জায়গাতেই <strong>SHA-1</strong> ও <strong>SHA-256</strong> কোডগুলো হুবহু এক দেখালে বুঝবেন সঠিক ফাইল পেয়েছেন। না মিললে পরের ধাপে যাবেন না।
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="card">
+      <div class="step-header">
+        <span class="step-badge">ধাপ ৪</span>
+        <h2 class="step-title">নিজের পাসওয়ার্ড দিয়ে নতুন <code class="inline">.jks</code> তৈরি করুন</h2>
+      </div>
+
+      <p class="desc">এবার আগের সিগনেচার হুবহু অক্ষত রেখেই আপনার নিজের পছন্দের <strong>Alias</strong> ও <strong>পাসওয়ার্ড</strong> দিয়ে নিরাপদ <code class="inline">release-signing.jks</code> ফাইল তৈরি করব।</p>
+
+      <div class="code-wrapper">
+        <div class="code-topbar">
+          <span>Termux Create JKS Command</span>
+          <button class="copy-btn" onclick="copyCode('code-newjks', this)">Copy Command</button>
+        </div>
+        <pre id="code-newjks">FOLDER="Release_Key_Files"
+MY_ALIAS='mykeyalias'
+MY_PASS='mrsengbd'
+SRC_ALIAS="androiddebugkey"
+SRC_PASS="android"
+
+tr -d '\r\n' &lt; "/sdcard/$FOLDER/debug.keystore.base64" | base64 -d &gt; ~/tmp_debug.keystore
+rm -f "/sdcard/$FOLDER/release-signing.jks" "/sdcard/$FOLDER/release-signing.jks.base64"
+keytool -importkeystore \
+  -srckeystore ~/tmp_debug.keystore \
+  -srcstorepass "$SRC_PASS" \
+  -srcalias "$SRC_ALIAS" \
+  -srckeypass "$SRC_PASS" \
+  -destkeystore "/sdcard/$FOLDER/release-signing.jks" \
+  -deststoretype JKS \
+  -deststorepass "$MY_PASS" \
+  -destalias "$MY_ALIAS" \
+  -destkeypass "$MY_PASS" \
+  -noprompt &amp;&amp; \
+base64 "/sdcard/$FOLDER/release-signing.jks" | tr -d '\n' &gt; "/sdcard/$FOLDER/release-signing.jks.base64" &amp;&amp; \
+echo "=== NEW JKS READY ===" &amp;&amp; \
+keytool -list -v -keystore "/sdcard/$FOLDER/release-signing.jks" -alias "$MY_ALIAS" -storepass "$MY_PASS" | grep -iE "alias|owner|sha1|sha256"
+rm -f ~/tmp_debug.keystore</pre>
+      </div>
+
+      <div class="callout callout-info">
+        <strong>কোডের কোথায় কী পরিবর্তন করবেন:</strong>
+        <ul>
+          <li><strong><code class="inline">Release_Key_Files</code>:</strong> আপনার ফোনের ফোল্ডারের নাম ভিন্ন হলে বদলে দিন।</li>
+          <li><strong><code class="inline">mykeyalias</code>:</strong> চাইলে নিজের পছন্দের ছোট হাতের এক শব্দের Alias নাম দিন (ডিফল্ট রাখলেও কাজ করবে)।</li>
+          <li><strong><code class="inline">mrsengbd</code>:</strong> চাইলে নিজের গোপন পাসওয়ার্ড দিন (কমপক্ষে ৬ অক্ষর; পাসওয়ার্ডের ভেতর সিঙ্গেল কোট <code class="inline">'</code> রাখবেন না)।</li>
+          <li><strong><code class="inline">androiddebugkey</code> / <code class="inline">android</code>:</strong> ধাপ ১-এ ভিন্ন মান না থাকলে এগুলো বদলাতে হবে না।</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-warn">
+        <strong>অবশ্যই ব্যাকআপ রাখুন:</strong>
+        কমান্ড সফল হলে আপনার ফোল্ডারে দুটি নতুন ফাইল তৈরি হবে: <code class="inline">release-signing.jks</code> এবং <code class="inline">release-signing.jks.base64</code>। এই ফাইল দুটি এবং আপনার Alias ও পাসওয়ার্ড অবশ্যই <strong>Google Drive</strong> বা নিরাপদ স্থানে সেভ করে রাখুন। <em>(টার্মিনালে PKCS12-এর Warning দেখালে ভয় পাবেন না—এটা স্বাভাবিক।)</em>
+      </div>
+    </section>
+
+    <!-- STEP 5 -->
+    <section class="card">
+      <div class="step-header">
+        <span class="step-badge">ধাপ ৫</span>
+        <h2 class="step-title">GitHub-এ প্রজেক্ট আপলোড ও ৪টি Secrets যুক্ত করুন</h2>
+      </div>
+
+      <ol>
+        <li><strong>রিপোজিটরি তৈরি:</strong> ফোনের ব্রাউজারে <code class="inline">github.com</code> ওপেন করে <strong>৩-লাইন মেনু (☰) &rarr; <code class="inline">All repositories</code> &rarr; <code class="inline">New repository</code></strong>-তে যান। নাম দিন, নিরাপত্তার জন্য প্রাইভেসি অবশ্যই <strong><code class="inline">Private</code></strong> রাখুন, <strong>Add a README file</strong> চালু করে <code class="inline">Create repository</code> চাপুন।</li>
+        <li><strong>প্রজেক্ট আপলোড:</strong> আপলোডের আগে প্রজেক্ট থেকে ভারী পুরোনো APK এবং <code class="inline">Release_Key_Files</code> ফোল্ডার বাদ দিয়ে বাকি প্রজেক্ট কোড GitHub-এ আপলোড করুন।</li>
+        <li><strong>Secrets পেজে যান:</strong>
+          <ul>
+            <li><strong>মেনু থেকে:</strong> রিপোজিটরি পেজ &rarr; <code class="inline">Settings</code> <em>(মোবাইলে উপরে ডানে More বাটনের ভেতর থাকে)</em> &rarr; <code class="inline">Secrets and variables</code> &rarr; <code class="inline">Actions</code> &rarr; <code class="inline">New repository secret</code>।</li>
+            <li><strong>অথবা সরাসরি লিংকে:</strong> <code class="inline">github.com/আপনার-ইউজারনেম/আপনার-রিপো-নাম/settings/secrets/actions</code></li>
+          </ul>
+        </li>
+      </ol>
+
+      <div class="callout callout-success">
+        <strong>এক কথায় নিয়ম:</strong>
+        ধাপ ৪-এ নতুন <code class="inline">.jks</code> বানানোর সময় যে <strong>Alias</strong> ও <strong>পাসওয়ার্ড</strong> দিয়েছিলেন, এখানে হুবহু সেই একই মান দিতে হবে।
+      </div>
+
+      <div class="secret-list">
+        <div class="secret-item">
+          <div class="secret-info">
+            <span id="sec-1" class="secret-name">RELEASE_KEYSTORE_BASE64</span>
+            <span class="secret-desc">মান: ফোনের <code class="inline">release-signing.jks.base64</code> ফাইলের ভেতরের সম্পূর্ণ লেখাটি কপি করে বসান।</span>
+          </div>
+          <button class="copy-btn" onclick="copyCode('sec-1', this)">Copy Name</button>
+        </div>
+
+        <div class="secret-item">
+          <div class="secret-info">
+            <span id="sec-2" class="secret-name">RELEASE_KEY_ALIAS</span>
+            <span class="secret-desc">মান: <code class="inline">mykeyalias</code> <em>(অথবা ধাপ ৪-এ আপনার দেওয়া Alias)</em>।</span>
+          </div>
+          <button class="copy-btn" onclick="copyCode('sec-2', this)">Copy Name</button>
+        </div>
+
+        <div class="secret-item">
+          <div class="secret-info">
+            <span id="sec-3" class="secret-name">RELEASE_STORE_PASSWORD</span>
+            <span class="secret-desc">মান: <code class="inline">mrsengbd</code> <em>(অথবা ধাপ ৪-এ আপনার দেওয়া পাসওয়ার্ড)</em>।</span>
+          </div>
+          <button class="copy-btn" onclick="copyCode('sec-3', this)">Copy Name</button>
+        </div>
+
+        <div class="secret-item">
+          <div class="secret-info">
+            <span id="sec-4" class="secret-name">RELEASE_KEY_PASSWORD</span>
+            <span class="secret-desc">মান: ওই একই পাসওয়ার্ড (<code class="inline">mrsengbd</code>)।</span>
+          </div>
+          <button class="copy-btn" onclick="copyCode('sec-4', this)">Copy Name</button>
+        </div>
+      </div>
+
+      <div class="callout callout-warn">
+        <strong>সতর্কতা:</strong>
+        কখনোই <code class="inline">.jks</code>, <code class="inline">.keystore</span> বা <code class="inline">.base64</code> ফাইল সরাসরি GitHub রিপোজিটরিতে আপলোড করবেন না।
+      </div>
+    </section>
+
+    <!-- STEP 6 -->
+    <section class="card">
+      <div class="step-header">
+        <span class="step-badge">ধাপ ৬</span>
+        <h2 class="step-title">GitHub Copilot দিয়ে Release APK ও AAB তৈরি করুন</h2>
+      </div>
+
+      <ol>
+        <li>উপরের বাম পাশের <strong>৩-লাইন মেনু (☰)</strong>-তে চাপ দিয়ে <code class="inline">Home</code> (হোমপেজ)-এ ফিরে আসুন।</li>
+        <li>হোমপেজে থাকা Copilot চ্যাট বক্স (<code class="inline">Ask anything</code>)-এ নিচের শক্তিশালী প্রম্পটটি (প্রয়োজনীয় তথ্য বসিয়ে) পেস্ট করে পাঠিয়ে দিন:</li>
+      </ol>
+
+      <div class="code-wrapper">
+        <div class="code-topbar">
+          <span>GitHub Copilot Master Prompt</span>
+          <button class="copy-btn" onclick="copyCode('prompt-copilot', this)">Copy Prompt</button>
+        </div>
+        <pre id="prompt-copilot" class="prompt-pre">তোমাকে সম্পূর্ণ দায়িত্ব নিয়ে এই Android অ্যাপটির Signed Production Release APK এবং Release AAB তৈরি করতে হবে। প্রজেক্টের সমস্ত সোর্স কোড নিচে উল্লেখ করা GitHub Repository-তে আপলোড করা আছে। নিচে বিস্তারিত তথ্য ও নির্দেশনা দিলাম:
+
+প্রজেক্টের বিবরণ:
+- Repository Link: https://github.com/your-username/your-app-repo
+- App Name: My Android App
+- App Type: Android Native (Kotlin/Java) — Google AI Studio প্রজেক্ট
+- Output Target: Signed Release APK এবং Release AAB (উভয়ই)
+
+গুরুত্বপূর্ণ সাইনিং তথ্য (Secret বদলানো যাবে না):
+এই অ্যাপটি আগে থেকেই বর্তমান keystore-এর সিগনেচারে (আগের debug keystore-এর একই SHA-1/SHA-256 সিগনেচার) APKPure-এ পাবলিশ করা আছে। তাই কোনো Secret আপডেট করতে বলবে না—আমি ইচ্ছাকৃতভাবেই রিপোজিটরিতে থাকা বর্তমান ৪টি Secrets (RELEASE_KEYSTORE_BASE64, RELEASE_KEY_ALIAS, RELEASE_STORE_PASSWORD ও RELEASE_KEY_PASSWORD) ব্যবহার করেই Release APK এবং Release AAB সাইন করতে চাই।
+
+তোমার করণীয় ও নির্দেশিকা:
+১. পুরো কাজটি তোমাকেই নিজের দায়িত্বে শেষ করতে হবে। ফাইল তৈরি, কোড সংশোধন এবং বিল্ড রান করার জন্য প্রয়োজনীয় যেকোনো অনুমতি বা কনফার্মেশন দেওয়ার জন্য আমি প্রস্তুত আছি।
+২. বর্তমান UI, সব ফিচার, লজিক, applicationId, namespace, versionCode, versionName, ব্র্যান্ডিং এবং debug signing ১০০% অপরিবর্তিত রাখবে।
+৩. app/build.gradle.kts (বা build.gradle)-এ release signing config যুক্ত করবে যা RELEASE_KEYSTORE_PATH, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS ও RELEASE_KEY_PASSWORD env variable থেকে তথ্য নেবে।
+৪. .github/workflows/build.yml ফাইলে একটি Production Release Workflow তৈরি করবে যা ৪টি Secret ডিকোড করে সাইন করা Release APK ও Release AAB তৈরি করবে (Unit Test বাদ দেবে যাতে বিল্ড আটকে না যায়), এবং Actions ট্যাব থেকে সরাসরি ডাউনলোডের উপযোগী করে রাখবে।
+৫. প্রজেক্টে gradlew, .env.example, R8/ProGuard, Firebase বা SDK-সংক্রান্ত কোনো বিল্ড এরর থাকলে নিজেই খুঁজে ঠিক করবে। কখনোই কোনো .jks ফাইল বা Secret ভ্যালু রিপোজিটরি বা লগে প্রকাশ করবে না।
+৬. সবশেষে পরিবর্তনগুলো দিয়ে একটি Pull Request তৈরি করবে এবং ক্লাউডে বিল্ড রান করে দুটি ফাইলই সফল ও সঠিকভাবে সাইন হয়েছে কি না তা যাচাই করে আমাকে জানাবে।</pre>
+      </div>
+
+      <div class="callout callout-danger">
+        <strong>গুরুত্বপূর্ণ সতর্কতা (প্রম্পট পাঠানোর পর যা অবশ্যই মানবেন):</strong>
+        <ul>
+          <li>Copilot-কে প্রম্পট পাঠানোর পর কাজ শেষ না হওয়া পর্যন্ত চ্যাট পেজ থেকে বের হবেন না বা ব্রাউজারের এই ট্যাবটি বন্ধ করবেন না।</li>
+          <li>কাজ চলাকালীন Copilot যদি কোনো ফাইল পরিবর্তন, বিল্ড রান বা কোনো অনুমতি (Permission / Approval) চায়, তবে সাথে সাথে তা <strong>Allow / Approve</strong> করে দিন—তা না হলে প্রক্রিয়াটি মাঝপথে আটকে থাকবে।</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-info">
+        <strong>প্রম্পটের শুধু কোন অংশটুকু পরিবর্তন করবেন:</strong>
+        <ul>
+          <li><strong>Repository Link:</strong> এর জায়গায় আপনার GitHub রিপোজিটরির আসল লিংকটি বসান।</li>
+          <li><strong>App Name:</strong> আপনার অ্যাপের আসল নাম লিখুন।</li>
+          <li><strong>App Type / Output Target:</strong> ভিন্ন হলে প্রয়োজনমতো বদলে নিন (দুটোই চাইলে ডিফল্ট রাখুন)।</li>
+        </ul>
+      </div>
+
+      <ol>
+        <li>Copilot কাজ শেষ করে একটি <strong>Pull Request (PR)</strong> দিলে তাতে ঢুকে <code class="inline">Merge pull request</code> &rarr; <code class="inline">Confirm merge</code> করে দিন।</li>
+        <li>এরপর রিপোজিটরির <code class="inline">Actions</code> ট্যাবে গিয়ে সবুজ টিকচিহ্ন (✓) আসা সফল রানটির ভেতর থেকে আপনার <strong>Release APK</strong> এবং <strong>Release AAB</strong> ডাউনলোড করে নিন।</li>
+      </ol>
+    </section>
+
+    <!-- STEP 7 -->
+    <section class="card">
+      <div class="step-header">
+        <span class="step-badge">ধাপ ৭</span>
+        <h2 class="step-title">ফোনে আপডেট পরীক্ষা ও APKPure আপলোড</h2>
+      </div>
+
+      <ol>
+        <li><strong>ফোনে আপডেট টেস্ট:</strong> ডাউনলোড করা ZIP আনজিপ করে <code class="inline">app-release.apk</code> ফাইলটি নিন এবং ফোনে আগে থাকা পুরোনো Debug অ্যাপটির ওপর সরাসরি ইনস্টল করুন। <strong>"App updated"</strong> দেখালেই বুঝবেন সিগনেচার ১০০% মিলে গেছে!</li>
+        <li><strong>APKPure-এ আপডেট দেওয়ার নিয়ম:</strong> পুরোনো ও নতুন অ্যাপের <code class="inline">versionCode</code> একই হলে APKPure ওটাকে আপডেট হিসেবে নেবে না। তাই আপলোডের আগে <code class="inline">app/build.gradle.kts</code> ফাইলে <code class="inline">versionCode</code> ১ বাড়িয়ে (যেমন <code class="inline">2</code>) এবং <code class="inline">versionName</code> (যেমন <code class="inline">"1.1"</code>) আপডেট করে GitHub-এ সেভ করুন—তাহলে নতুন আপডেট বিল্ড তৈরি হবে।</li>
+        <li><strong>সার্টিফিকেট চেক (ঐচ্ছিক):</strong> Termux-এ <code class="inline">apksigner verify --print-certs app-release.apk</code> চালালে Owner-এ <code class="inline">CN=Android Debug</code> দেখাবে—এটা স্বাভাবিক এবং এটাই আপনার পুরোনো অ্যাপ আপডেট হওয়ার আসল কারণ।</li>
+      </ol>
+
+      <div class="callout callout-warn">
+        <strong>Google Play Store সম্পর্কে জরুরি তথ্য:</strong>
+        এই নিয়মে তৈরি <code class="inline">app-release.aab</code>-এর সার্টিফিকেট Owner-এ <code class="inline">CN=Android Debug</code> থাকার কারণে <strong>Google Play Console</strong> এই AAB গ্রহণ করে না। Google Play Store-এ অ্যাপ দিতে হলে সম্পূর্ণ নতুন একটি Release Keystore (<code class="inline">.jks</code>) তৈরি করে সাইন করতে হবে।
+      </div>
+    </section>
+
+    <!-- BUILT-IN NOTEPAD & CUSTOMIZER -->
+    <section class="card notepad-card" id="notepad-section">
+      <div class="step-header">
+        <span class="step-badge" style="background: var(--accent);">কাস্টম নোটপ্যাড</span>
+        <h2 class="step-title">কোড কাস্টমাইজার ও এডিটর</h2>
+      </div>
+
+      <p style="font-size: 14px; color: var(--muted); margin-bottom: 10px;">
+        ওপরের যেকোনো কমান্ড বা প্রম্পট কপি করে নিচের বক্সে পেস্ট করুন। এরপর নিজের ফোল্ডার নাম, APK নাম, পাসওয়ার্ড, Alias বা রিপোজিটরি লিংক বদলে <strong>Copy Notepad</strong> বাটন দিয়ে কপি করে নিন।
+      </p>
+
+      <div class="replace-bar">
+        <div class="input-group">
+          <label for="find-text">কোন শব্দটি বদলাবেন (যেমন: পাসওয়ার্ড/ফোল্ডার)</label>
+          <input type="text" id="find-text" value="mrsengbd" placeholder="যেমন: Release_Key_Files বা mrsengbd" />
+        </div>
+        <div class="input-group">
+          <label for="replace-text">নতুন কী বসাবেন (আপনার মান)</label>
+          <input type="text" id="replace-text" placeholder="নতুন মান লিখুন..." />
+        </div>
+        <button class="btn-replace" onclick="replaceInNotepad()">পরিবর্তন করুন</button>
+      </div>
+
+      <textarea
+        id="custom-notepad"
+        class="notepad-textarea"
+        placeholder="এখানে আপনার কপি করা কমান্ড বা প্রম্পট পেস্ট করুন এবং প্রয়োজনমতো এডিট করুন..."
+        spellcheck="false"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+      ></textarea>
+
+      <div class="notepad-actions">
+        <div class="btn-group">
+          <button class="btn-primary-lg" onclick="copyNotepad(this)">Copy Notepad</button>
+          <button class="btn-undo" id="undo-btn" onclick="undoNotepad()" disabled>Undo</button>
+          <button class="btn-clear" onclick="clearNotepad()">Clear</button>
+        </div>
+        <div class="np-meta">
+          <span id="notepad-stat" class="np-count">অক্ষর: 0 | লাইন: 0</span>
+          <span id="notepad-status" class="status-msg"></span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div><strong>MRS Engineers BD</strong> • Developed for Mobile-First Android Workflow</div>
+      <div style="margin-top: 6px;">
+        <a href="https://mrs-engineersbd.blogspot.com/" target="_blank">Website</a> &bull;
+        <a href="https://t.me/mrsengbd" target="_blank">Telegram</a> &bull;
+        <a href="mailto:mrs.engineers.bd26@gmail.com">mrs.engineers.bd26@gmail.com</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    var notepadEl = document.getElementById("custom-notepad");
+    var statusEl = document.getElementById("notepad-status");
+    var statEl = document.getElementById("notepad-stat");
+    var undoBtn = document.getElementById("undo-btn");
+    var STORAGE_KEY = "mrs_debug_to_release_notepad_v1";
+    var undoStack = [];
+
+    function updateStat() {
+      var val = notepadEl.value;
+      var chars = val.length;
+      var lines = val ? val.split("\n").length : 0;
+      statEl.innerText = "অক্ষর: " + chars + " | লাইন: " + lines;
+    }
+
+    function saveNote() {
+      try {
+        localStorage.setItem(STORAGE_KEY, notepadEl.value);
+      } catch (e) {}
+    }
+
+    function pushUndo(prev) {
+      if (undoStack.length >= 25) undoStack.shift();
+      undoStack.push(prev);
+      undoBtn.disabled = false;
+    }
+
+    try {
+      var savedNote = localStorage.getItem(STORAGE_KEY);
+      if (savedNote) {
+        notepadEl.value = savedNote;
+      }
+    } catch (e) {}
+    updateStat();
+
+    notepadEl.addEventListener("input", function() {
+      saveNote();
+      updateStat();
+    });
+
+    function showStatus(msg) {
+      statusEl.innerText = msg;
+      setTimeout(function() {
+        statusEl.innerText = "";
+      }, 2600);
+    }
+
+    function undoNotepad() {
+      if (undoStack.length === 0) return;
+      notepadEl.value = undoStack.pop();
+      undoBtn.disabled = undoStack.length === 0;
+      saveNote();
+      updateStat();
+      showStatus("আগের অবস্থায় ফিরে গেছে!");
+    }
+
+    function replaceInNotepad() {
+      var findVal = document.getElementById("find-text").value;
+      var replaceVal = document.getElementById("replace-text").value;
+      var content = notepadEl.value;
+
+      if (!content) {
+        showStatus("প্রথমে নোটপ্যাডে কোড পেস্ট করুন!");
+        return;
+      }
+      if (!findVal) {
+        showStatus("কোন শব্দটি বদলাবেন তা লিখুন!");
+        return;
+      }
+      if (content.indexOf(findVal) === -1) {
+        showStatus("'" + findVal + "' খুঁজে পাওয়া যায়নি।");
+        return;
+      }
+
+      var parts = content.split(findVal);
+      pushUndo(content);
+      notepadEl.value = parts.join(replaceVal);
+      saveNote();
+      updateStat();
+      showStatus((parts.length - 1) + "টি জায়গায় পরিবর্তন হয়েছে!");
+    }
+
+    function copyNotepad(btn) {
+      var text = notepadEl.value;
+      if (!text) {
+        showStatus("নোটপ্যাড খালি আছে!");
+        return;
+      }
+      performCopy(text, btn, "Copy Notepad");
+    }
+
+    function clearNotepad() {
+      if (!notepadEl.value) return;
+      pushUndo(notepadEl.value);
+      notepadEl.value = "";
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      updateStat();
+      showStatus("নোটপ্যাড পরিষ্কার করা হয়েছে।");
+    }
+
+    function copyCode(elementId, btn) {
+      var text = document.getElementById(elementId).innerText;
+      performCopy(text, btn, btn.innerText);
+    }
+
+    function performCopy(text, btn, originalLabel) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function() {
+          showCopied(btn, originalLabel);
+        }).catch(function() {
+          fallbackCopy(text, btn, originalLabel);
+        });
+      } else {
+        fallbackCopy(text, btn, originalLabel);
+      }
+    }
+
+    function fallbackCopy(text, btn, originalLabel) {
+      var textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showCopied(btn, originalLabel);
+      } catch (err) {
+        alert("কপি করতে সমস্যা হয়েছে, অনুগ্রহ করে ম্যানুয়ালি সিলেক্ট করে কপি করুন।");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showCopied(btn, originalLabel) {
+      btn.innerText = "Copied!";
+      btn.classList.add("copied");
+      setTimeout(function() {
+        btn.innerText = originalLabel;
+        btn.classList.remove("copied");
+      }, 1800);
+    }
+  </script>
+
+</body>
+</html>
