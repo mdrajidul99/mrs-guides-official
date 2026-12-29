@@ -146,6 +146,23 @@
       word-break: break-word;
     }
 
+    .sub-box {
+      border: 1px solid var(--border-light);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 16px;
+    }
+
+    .sub-box-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--primary-light);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
     .code-wrapper {
       position: relative;
       background: var(--code-bg);
@@ -475,7 +492,7 @@
         box-shadow: none;
         break-inside: avoid;
       }
-      .step-title {
+      .step-title, .sub-box-title {
         color: #0f4c81;
       }
     }
@@ -550,6 +567,25 @@
       <div class="callout callout-warn">
         <strong>মনে রাখুন:</strong>
         প্রজেক্ট ZIP ডাউনলোড করে খোলার পর যদি ফোল্ডারে শুধু <code class="inline">debug.keystore.base64</code> থাকে আর <code class="inline">debug.keystore</code> না থাকে, তাতে কোনো সমস্যা নেই। <code class="inline">.gitignore</code>-এর কারণে ওটা ZIP-এ আসে না—শুধু <code class="inline">debug.keystore.base64</code> দিয়েই পুরো কাজ হয়ে যাবে।
+      </div>
+
+      <!-- DIRECT AI STUDIO -> GITHUB PUSH GUIDE -->
+      <div class="sub-box">
+        <div class="sub-box-title">সরাসরি Google AI Studio থেকে GitHub-এ প্রজেক্ট পুশ করার নিয়ম (সহজ উপায়)</div>
+        <p class="desc" style="font-size: 13.8px; color: var(--muted); margin-bottom: 8px;">প্রজেক্ট ZIP বারবার ম্যানুয়ালি আপলোড করার ঝামেলা এড়াতে ফোনের ব্রাউজার থেকেই সরাসরি GitHub-এ পাঠাতে পারবেন:</p>
+        <ol style="font-size: 14.5px;">
+          <li>ফোনের ব্রাউজারের <strong>৩-ডট মেনু (⋮)</strong> থেকে <strong>Desktop site</strong> চালু করুন।</li>
+          <li>Google AI Studio-র ওপরের ডানদিকে থাকা <code class="inline">Publish</code> / <code class="inline">Settings (⚙️)</code> / <code class="inline">Save to GitHub</code> (বা GitHub আইকন)-এ চাপ দিয়ে <strong><code class="inline">GitHub</code></strong> অপশনটি সিলেক্ট করুন। <em>(ভার্সন ভেদে বাটনের নাম কিছুটা ভিন্ন থাকতে পারে।)</em></li>
+          <li>আপনার GitHub অ্যাকাউন্ট আগে থেকে লগইন না থাকলে <strong>Sign in</strong> করুন; আর লগইন করা থাকলে অনুমতি চাইবে—সেখানে <strong><code class="inline">Authorize</code></strong> বাটনে চাপ দিন।</li>
+          <li>এরপর <strong><code class="inline">Create new repository</code></strong> (বা <code class="inline">Create a new repository</code>) অপশনে চাপ দিন।</li>
+          <li><strong>Repository name</strong> (রিপোজিটরির নাম), <strong>Description</strong> (ঐচ্ছিক বিবরণ) লিখুন এবং Visibility হিসেবে নিরাপত্তার জন্য অবশ্যই <strong><code class="inline">Private</code></strong> নির্বাচন করুন।</li>
+          <li>নিচে থাকা <strong><code class="inline">Create repository</code></strong> (বা <code class="inline">Create Git Repo</code>) বাটনে চাপ দিন।</li>
+          <li>কয়েক সেকেন্ডের মধ্যে সব ফাইল স্ক্যান ও প্রস্তুত হয়ে গেলে <strong><code class="inline">Push changes</code></strong> / <strong><code class="inline">Push changes to GitHub</code></strong> বাটনে চাপ দিন—সম্পূর্ণ প্রজেক্ট সরাসরি আপনার GitHub-এ আপলোড হয়ে যাবে।</li>
+        </ol>
+        <div class="callout callout-warn" style="margin: 10px 0 0;">
+          <strong>গুরুত্বপূর্ণ সতর্কতা:</strong>
+          সরাসরি GitHub-এ পুশ করলে রিপোজিটরিটি অবশ্যই <strong><code class="inline">Private</code></strong> রাখবেন এবং <code class="inline">debug.keystore.base64</code> ফাইলটি আগে থেকেই নিজের ফোনে সংরক্ষণ করে নেবেন (যাতে ধাপ ২ ও ৪-এ ব্যবহার করতে পারেন)।
+        </div>
       </div>
     </section>
 
@@ -687,6 +723,11 @@ rm -f ~/tmp_debug.keystore</pre>
       <div class="step-header">
         <span class="step-badge">ধাপ ৫</span>
         <h2 class="step-title">GitHub-এ প্রজেক্ট আপলোড ও ৪টি Secrets যুক্ত করুন</h2>
+      </div>
+
+      <div class="callout callout-info">
+        <strong>ইতিমধ্যেই ধাপ ১ থেকে পুশ করে থাকলে:</strong>
+        আপনি যদি ধাপ ১-এ সরাসরি Google AI Studio থেকে GitHub-এ প্রজেক্ট পুশ করে থাকেন, তবে নিচের ১ ও ২ নম্বর কাজ বাদ দিয়ে সরাসরি <strong>৩ নম্বর (Secrets)</strong> থেকে শুরু করুন।
       </div>
 
       <ol>
